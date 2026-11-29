@@ -1,0 +1,112 @@
+﻿@page "/Admin"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Inicio - ViajaYa</PageTitle>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center bg-primary bg-gradient text-white rounded-3 p-4 mb-4">
+        <div>
+            <span class="badge bg-light text-primary mb-2">PANEL PRINCIPAL</span>
+            <h1 class="h2">Bienvenido a ViajaYa</h1>
+            <p class="mb-0">Administra tus viajes, clientes, reservas y servicios desde un solo lugar.</p>
+        </div>
+        <i class="bi bi-airplane-engines-fill" style="font-size: 3rem;"></i>
+    </div>
+
+    <h4>Gestion del sistema</h4>
+    <p class="text-muted">Selecciona el modulo al que deseas acceder.</p>
+
+    <div class="row g-3">
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/Clientes/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-people-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Clientes</h5>
+                    <p class="text-muted small">Administra la informacion de los clientes.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/Agentes/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-person-badge-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Agentes</h5>
+                    <p class="text-muted small">Gestiona los agentes de viajes.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/Aerolineas/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-airplane-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Aerolineas</h5>
+                    <p class="text-muted small">Administra las aerolineas disponibles.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/Destinos/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-geo-alt-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Destinos</h5>
+                    <p class="text-muted small">Gestiona los destinos de viaje.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/Vuelos/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-ticket-perforated-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Vuelos</h5>
+                    <p class="text-muted small">Consulta y administra los vuelos.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/Hoteles/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-building fs-2 text-primary"></i>
+                    <h5 class="mt-2">Hoteles</h5>
+                    <p class="text-muted small">Administra los hoteles disponibles.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/ReservaVuelos/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-calendar-check-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Reservas de vuelos</h5>
+                    <p class="text-muted small">Consulta y gestiona las reservas de vuelos.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+            <a href="/ReservaHoteles/Index" class="card shadow-sm text-decoration-none text-dark h-100">
+                <div class="card-body">
+                    <i class="bi bi-house-check-fill fs-2 text-primary"></i>
+                    <h5 class="mt-2">Reservas de hoteles</h5>
+                    <p class="text-muted small">Administra las reservas de alojamiento.</p>
+                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>

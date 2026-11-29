@@ -145,4 +145,46 @@ public class ReservaHotelService : IServiceResult<ReservaHotel, int>
             return Result.Failure(new Error("ErrorEliminar", ex.Message));
         }
     }
+
+    private const string EstadoCancelada = "Cancelada";
+
+    private static bool EsCancelada(string? estado)
+    {
+        return string.Equals(estado?.Trim(), EstadoCancelada, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public async Task<Result> CancelarAsync(int id)
+    {
+        try
+        {
+            using var context = await _factory.CreateDbContextAsync();
+
+            var entidad = await context.ReservaHoteles
+                .Include(r => r.Detalles)
+                .FirstOrDefaultAsync(r => r.ReservaHotelId == id);
+
+            if (entidad == null)
+                return Result.Failure(new Error("NoEncontrado", "La reserva no existe"));
+
+            if (EsCancelada(entidad.Estado))
+                return Result.Failure(new Error("YaCancelada", "La reserva ya estaba cancelada"));
+
+            foreach (var detalle in entidad.Detalles)
+            {
+                var hotel = await context.Hoteles.FirstOrDefaultAsync(h => h.HotelId == detalle.HotelId);
+                if (hotel != null)
+                    hotel.HabitacionesDisponibles += detalle.CantidadHabitaciones;
+            }
+
+            entidad.Estado = "Cancelada";
+
+            await context.SaveChangesAsync();
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure(new Error("ErrorCancelar", ex.Message));
+        }
+    }
 }

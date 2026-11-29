@@ -1,4 +1,6 @@
 ﻿@page "/Hoteles/Create"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using ViajaYa.Extensors
@@ -10,181 +12,127 @@
 
 <PageTitle>Nuevo Hotel - ViajaYa</PageTitle>
 
-<div class="hotel-form-page">
+<div class="container py-4">
 
-    <a href="/Hoteles/Index" class="hotel-back-link">
-        <i class="bi bi-arrow-left me-2"></i>Volver a hoteles
+    <a href="/Hoteles/Index" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a hoteles
     </a>
 
-    <div class="hotel-form-header">
-        <div class="header-icon">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
             <i class="bi bi-building-add"></i>
         </div>
-
         <div>
-            <h1>Registrar nuevo hotel</h1>
-            <p>Completa los datos para agregar un hotel al sistema.</p>
+            <h3 class="mb-0">Registrar nuevo hotel</h3>
+            <p class="text-muted mb-0">Completa los datos para agregar un hotel al sistema.</p>
         </div>
     </div>
 
-    <div class="hotel-form-card">
+    <div class="card shadow-sm">
+        <div class="card-body">
 
-        <EditForm Model="hotel" OnValidSubmit="@Guardar">
-            <DataAnnotationsValidator />
+            <EditForm Model="hotel" OnValidSubmit="@Guardar">
+                <DataAnnotationsValidator />
 
-            <div class="hotel-form-body">
-
-                <h5 class="hotel-section-title">
-                    <i class="bi bi-info-circle"></i>
-                    Informacion basica
-                </h5>
-
-                <p class="hotel-section-description">
-                    Introduce el nombre, direccion y destino del hotel.
-                </p>
-
-                <hr class="hotel-form-divider" />
+                <h5><i class="bi bi-info-circle"></i> Informacion basica</h5>
+                <p class="text-muted">Introduce el nombre, direccion y destino del hotel.</p>
+                <hr />
 
                 <div class="row g-3">
 
-                    <div class="col-12 col-md-6 hotel-field">
-                        <label>Nombre del hotel</label>
-
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre del hotel</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-building"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-building"></i></span>
                             <InputText class="form-control"
                                        placeholder="Ingrese el nombre"
                                        @bind-Value="hotel.Nombre" />
                         </div>
-
-                        <ValidationMessage For="@(() => hotel.Nombre)" />
+                        <ValidationMessage For="@(() => hotel.Nombre)" class="text-danger" />
                     </div>
 
-                    <div class="col-12 col-md-6 hotel-field">
-                        <label>Direccion</label>
-
+                    <div class="col-md-6">
+                        <label class="form-label">Direccion</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-geo-alt"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
                             <InputText class="form-control"
                                        placeholder="Ingrese la direccion"
                                        @bind-Value="hotel.Direccion" />
                         </div>
-
-                        <ValidationMessage For="@(() => hotel.Direccion)" />
+                        <ValidationMessage For="@(() => hotel.Direccion)" class="text-danger" />
                     </div>
 
-                    <div class="col-12 hotel-field">
-                        <label>Destino</label>
-
+                    <div class="col-12">
+                        <label class="form-label">Destino</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-geo-alt-fill"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-geo-alt-fill"></i></span>
                             <InputSelect class="form-select" @bind-Value="hotel.DestinoId">
                                 <option value="0">Seleccione un destino</option>
-
                                 @foreach (var d in destinos)
                                 {
-                                    <option value="@d.DestinoId">
-                                        @d.Ciudad, @d.Pais
-                                    </option>
+                                    <option value="@d.DestinoId">@d.Ciudad, @d.Pais</option>
                                 }
                             </InputSelect>
                         </div>
-
-                        <ValidationMessage For="@(() => hotel.DestinoId)" />
+                        <ValidationMessage For="@(() => hotel.DestinoId)" class="text-danger" />
                     </div>
 
                 </div>
 
-                <hr class="hotel-form-divider" />
+                <hr />
 
-                <h5 class="hotel-section-title">
-                    <i class="bi bi-graph-up"></i>
-                    Detalles del hotel
-                </h5>
-
-                <p class="hotel-section-description">
-                    Define la categoria, disponibilidad y precio por noche.
-                </p>
+                <h5><i class="bi bi-graph-up"></i> Detalles del hotel</h5>
+                <p class="text-muted">Define la categoria, disponibilidad y precio por noche.</p>
 
                 <div class="row g-3">
 
-                    <div class="col-12 col-md-6 hotel-field">
-                        <label>Categoria (estrellas)</label>
-
+                    <div class="col-md-6">
+                        <label class="form-label">Categoria (estrellas)</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-star-fill"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-star-fill"></i></span>
                             <InputNumber class="form-control"
                                          placeholder="1-5"
                                          @bind-Value="hotel.Categoria" />
                         </div>
-
-                        <ValidationMessage For="@(() => hotel.Categoria)" />
+                        <ValidationMessage For="@(() => hotel.Categoria)" class="text-danger" />
                     </div>
 
-                    <div class="col-12 col-md-6 hotel-field">
-                        <label>Habitaciones disponibles</label>
-
+                    <div class="col-md-6">
+                        <label class="form-label">Habitaciones disponibles</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-door-closed"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-door-closed"></i></span>
                             <InputNumber class="form-control"
                                          placeholder="Cantidad"
                                          @bind-Value="hotel.HabitacionesDisponibles" />
                         </div>
-
-                        <ValidationMessage For="@(() => hotel.HabitacionesDisponibles)" />
+                        <ValidationMessage For="@(() => hotel.HabitacionesDisponibles)" class="text-danger" />
                     </div>
 
-                    <div class="col-12 hotel-field">
-                        <label>Precio por noche</label>
-
+                    <div class="col-12">
+                        <label class="form-label">Precio por noche</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-currency-dollar"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-currency-dollar"></i></span>
                             <InputNumber class="form-control"
                                          placeholder="0.00"
                                          @bind-Value="hotel.PrecioPorNoche" />
                         </div>
-
-                        <ValidationMessage For="@(() => hotel.PrecioPorNoche)" />
+                        <ValidationMessage For="@(() => hotel.PrecioPorNoche)" class="text-danger" />
                     </div>
 
                 </div>
 
-            </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="/Hoteles/Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Guardar hotel
+                    </button>
+                </div>
 
-            <div class="hotel-form-footer">
+            </EditForm>
 
-                <a href="/Hoteles/Index" class="hotel-btn-cancel">
-                    <i class="bi bi-x-lg"></i>
-                    Cancelar
-                </a>
-
-                <button type="submit" class="hotel-btn-save">
-                    <i class="bi bi-check-lg"></i>
-                    Guardar hotel
-                </button>
-
-            </div>
-
-        </EditForm>
-
+        </div>
     </div>
 </div>
 

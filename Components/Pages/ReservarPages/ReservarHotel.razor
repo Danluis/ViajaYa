@@ -1,0 +1,188 @@
+﻿@page "/Reservar/Hotel"
+@attribute [Authorize(Roles = "Cliente")]
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using ViajaYa.Models
+@using ViajaYa.Services
+@using ViajaYa.Extensors
+
+@inject HotelService HotelService
+@inject ReservaHotelService ReservaHotelService
+@inject ClienteService ClienteService
+@inject AgenteService AgenteService
+@inject ToastService toastService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Reservar Hotel - ViajaYa</PageTitle>
+
+<div class="container py-4">
+
+    <a href="/cliente" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3><i class="bi bi-building"></i> Reservar hospedaje</h3>
+            <p class="text-muted">Elegi el hotel, las habitaciones y las noches.</p>
+
+            @if (hoteles is null)
+            {
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Cargando hoteles disponibles...</p>
+                </div>
+            }
+            else if (hoteles.Count == 0)
+            {
+                <div class="alert alert-info">No hay hoteles con habitaciones disponibles por el momento.</div>
+            }
+            else
+            {
+                <EditForm Model="formulario" OnValidSubmit="@Reservar">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Hotel</label>
+                        <select class="form-select" @bind="formulario.HotelId">
+                            <option value="0">Elija un hotel</option>
+                            @foreach (var h in hoteles)
+                            {
+                                <option value="@h.HotelId">
+                                    @h.Nombre - @h.Destino?.Ciudad - $@h.PrecioPorNoche/noche (@h.HabitacionesDisponibles disp.)
+                                </option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => formulario.HotelId)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad de habitaciones</label>
+                        <InputNumber class="form-control" @bind-Value="formulario.CantidadHabitaciones" />
+                        <ValidationMessage For="@(() => formulario.CantidadHabitaciones)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad de noches</label>
+                        <InputNumber class="form-control" @bind-Value="formulario.CantidadNoches" />
+                        <ValidationMessage For="@(() => formulario.CantidadNoches)" />
+                    </div>
+
+                    @if (hotelSeleccionado is not null)
+                    {
+                        <p class="text-muted">
+                            Precio total estimado: <strong>$@(hotelSeleccionado.PrecioPorNoche * formulario.CantidadHabitaciones * formulario.CantidadNoches)</strong>
+                        </p>
+                    }
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle"></i> Confirmar reserva
+                    </button>
+                </EditForm>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private List<Hotel>? hoteles;
+    private Cliente? clienteActual;
+    private FormularioReserva formulario = new();
+
+    private Hotel? hotelSeleccionado => hoteles?.FirstOrDefault(h => h.HotelId == formulario.HotelId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCliente();
+
+        var resultado = await HotelService.GetList(h => h.HabitacionesDisponibles > 0);
+        hoteles = resultado.IsSuccess ? resultado.Value! : new List<Hotel>();
+    }
+
+    private async Task CargarCliente()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (userId is null)
+            return;
+
+        var resultado = await ClienteService.GetList(c => c.ApplicationUserId == userId);
+
+        if (resultado.IsSuccess)
+        {
+            clienteActual = resultado.Value!.FirstOrDefault();
+        }
+    }
+
+    private async Task Reservar()
+    {
+        if (clienteActual is null)
+        {
+            toastService.ShowError("No se encontro un cliente vinculado a tu cuenta.");
+            return;
+        }
+
+        var hotel = hoteles?.FirstOrDefault(h => h.HotelId == formulario.HotelId);
+
+        if (hotel is null)
+        {
+            toastService.ShowError("Debes seleccionar un hotel valido.");
+            return;
+        }
+
+        var agenteVirtualId = await AgenteService.ObtenerOCrearAgenteVirtualAsync();
+
+        var reserva = new ReservaHotel
+        {
+            ClienteId = clienteActual.ClienteId,
+            AgenteId = agenteVirtualId,
+            FechaReserva = DateTime.Today,
+            Estado = "Confirmada",
+            Detalles = new List<DetalleReservaHotel>
+            {
+                new DetalleReservaHotel
+                {
+                    HotelId = hotel.HotelId,
+                    CantidadHabitaciones = formulario.CantidadHabitaciones,
+                    CantidadNoches = formulario.CantidadNoches,
+                    PrecioUnitario = hotel.PrecioPorNoche
+                }
+            }
+        };
+
+        var resultado = await ReservaHotelService.Guardar(reserva);
+
+        resultado.OnSuccess(() =>
+        {
+            toastService.ShowSuccess("Tu hospedaje ha sido reservado exitosamente.");
+            NavigationManager.NavigateTo("/MisReservas/Hoteles");
+        });
+
+        resultado.OnFailure(() =>
+        {
+            toastService.ShowError(resultado.Error.Description);
+        });
+    }
+
+    private sealed class FormularioReserva
+    {
+        [Range(1, int.MaxValue, ErrorMessage = "Debes seleccionar un hotel")]
+        public int HotelId { get; set; }
+
+        [Required(ErrorMessage = "La cantidad de habitaciones es obligatoria")]
+        [Range(1, 50, ErrorMessage = "Debes reservar al menos 1 habitacion")]
+        public int CantidadHabitaciones { get; set; } = 1;
+
+        [Required(ErrorMessage = "La cantidad de noches es obligatoria")]
+        [Range(1, 60, ErrorMessage = "Debes reservar al menos 1 noche")]
+        public int CantidadNoches { get; set; } = 1;
+    }
+}

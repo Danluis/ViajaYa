@@ -4,15 +4,18 @@ using Microsoft.EntityFrameworkCore;
 using ViajaYa.Components;
 using ViajaYa.Components.Account;
 using ViajaYa.Data;
+using ViajaYa.Endpoints;
 using ViajaYa.Services;
 using BlazorBootstrap;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
@@ -29,6 +32,7 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+builder.Services.AddScoped<ViajaYa.Services.Reportes.ReporteService>();
 builder.Services.AddScoped<AgenteService>();
 builder.Services.AddScoped<AerolineaService>();
 builder.Services.AddScoped<DestinoService>();
@@ -74,11 +78,13 @@ app.MapRazorComponents<App>()
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
 
+app.MapReportesEndpoints();
+
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-    string[] roles = { "Administrador", "Agente" };
+    string[] roles = { "Administrador", "Cliente" };
     foreach (var rol in roles)
     {
         if (!await roleManager.RoleExistsAsync(rol))

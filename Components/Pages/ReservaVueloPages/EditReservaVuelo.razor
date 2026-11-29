@@ -1,4 +1,6 @@
 ﻿@page "/ReservaVuelos/Edit/{ReservaVueloId:int}"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using ViajaYa.Extensors
@@ -12,56 +14,50 @@
 
 <PageTitle>Modificar reserva de vuelo - ViajaYa</PageTitle>
 
-<div class="reserva-vuelo-edit">
+<div class="container py-4">
 
-    <div class="reserva-vuelo-edit-heading">
-        <a href="/ReservaVuelos/Index" class="reserva-vuelo-edit-back">
-            <i class="bi bi-arrow-left me-2"></i>Volver a reservas
-        </a>
+    <a href="/ReservaVuelos/Index" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a reservas
+    </a>
 
-        <div class="mt-3">
-            <span class="reserva-vuelo-edit-tag">GESTION DE RESERVAS</span>
-            <h2>Modificar reserva de vuelo</h2>
-            <p>Actualiza los datos de la reserva y administra sus vuelos.</p>
-        </div>
+    <div class="mb-4">
+        <span class="badge bg-primary-subtle text-primary mb-1">GESTION DE RESERVAS</span>
+        <h3 class="mb-0">Modificar reserva de vuelo</h3>
+        <p class="text-muted mb-0">Actualiza los datos de la reserva y administra sus vuelos.</p>
     </div>
 
     @if (reserva is null)
     {
-        <div class="reserva-vuelo-edit-loading">
+        <div class="text-center py-5">
             <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">Cargando...</span>
             </div>
-            <p>Cargando reserva...</p>
+            <p class="mt-3">Cargando reserva...</p>
         </div>
     }
     else
     {
-        <section class="reserva-vuelo-edit-card">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
 
-            <div class="reserva-vuelo-edit-card-header">
-                <div class="reserva-vuelo-edit-header-main">
-                    <div class="reserva-vuelo-edit-icon">
-                        <i class="bi bi-journal-text"></i>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
                     <div>
-                        <h5>Informacion de la reserva</h5>
-                        <p>Modifica los datos generales de la reserva.</p>
+                        <h5 class="mb-1"><i class="bi bi-journal-text"></i> Informacion de la reserva</h5>
+                        <p class="text-muted mb-0">Modifica los datos generales de la reserva.</p>
                     </div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        Reserva #@reserva.ReservaVueloId
+                    </span>
                 </div>
 
-                <span class="reserva-vuelo-edit-id">
-                    Reserva #@reserva.ReservaVueloId
-                </span>
-            </div>
+                <hr />
 
-            <div class="reserva-vuelo-edit-body">
                 <EditForm Model="reserva">
                     <div class="row g-3">
 
                         <div class="col-12 col-md-4">
-                            <label class="reserva-vuelo-edit-label">Cliente</label>
-                            <InputSelect class="form-select reserva-vuelo-edit-input" @bind-Value="reserva.ClienteId">
+                            <label class="form-label">Cliente</label>
+                            <InputSelect class="form-select" @bind-Value="reserva.ClienteId">
                                 <option value="0">Seleccione un cliente</option>
                                 @foreach (var c in clientes)
                                 {
@@ -71,8 +67,8 @@
                         </div>
 
                         <div class="col-12 col-md-4">
-                            <label class="reserva-vuelo-edit-label">Agente</label>
-                            <InputSelect class="form-select reserva-vuelo-edit-input" @bind-Value="reserva.AgenteId">
+                            <label class="form-label">Agente</label>
+                            <InputSelect class="form-select" @bind-Value="reserva.AgenteId">
                                 <option value="0">Seleccione un agente</option>
                                 @foreach (var a in agentes)
                                 {
@@ -82,13 +78,13 @@
                         </div>
 
                         <div class="col-12 col-md-4">
-                            <label class="reserva-vuelo-edit-label">Fecha de reserva</label>
-                            <InputDate class="form-control reserva-vuelo-edit-input" @bind-Value="reserva.FechaReserva" />
+                            <label class="form-label">Fecha de reserva</label>
+                            <InputDate class="form-control" @bind-Value="reserva.FechaReserva" />
                         </div>
 
                         <div class="col-12 col-md-4">
-                            <label class="reserva-vuelo-edit-label">Estado</label>
-                            <InputSelect class="form-select reserva-vuelo-edit-input" @bind-Value="reserva.Estado">
+                            <label class="form-label">Estado</label>
+                            <InputSelect class="form-select" @bind-Value="reserva.Estado">
                                 <option value="Confirmada">Confirmada</option>
                                 <option value="Cancelada">Cancelada</option>
                             </InputSelect>
@@ -96,29 +92,22 @@
 
                     </div>
                 </EditForm>
+
             </div>
-        </section>
+        </div>
 
-        <section class="reserva-vuelo-edit-card">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
 
-            <div class="reserva-vuelo-edit-card-header">
-                <div class="reserva-vuelo-edit-header-main">
-                    <div class="reserva-vuelo-edit-icon">
-                        <i class="bi bi-airplane"></i>
-                    </div>
-                    <div>
-                        <h5>Agregar vuelos</h5>
-                        <p>Selecciona un vuelo y la cantidad de asientos.</p>
-                    </div>
-                </div>
-            </div>
+                <h5><i class="bi bi-airplane"></i> Agregar vuelos</h5>
+                <p class="text-muted">Selecciona un vuelo y la cantidad de asientos.</p>
+                <hr />
 
-            <div class="reserva-vuelo-edit-body">
                 <div class="row g-3 align-items-end">
 
                     <div class="col-12 col-lg-6">
-                        <label class="reserva-vuelo-edit-label">Vuelo</label>
-                        <select class="form-select reserva-vuelo-edit-input" @bind="vueloSeleccionadoId">
+                        <label class="form-label">Vuelo</label>
+                        <select class="form-select" @bind="vueloSeleccionadoId">
                             <option value="0">Seleccione un vuelo</option>
                             @foreach (var v in vuelos)
                             {
@@ -131,54 +120,43 @@
                     </div>
 
                     <div class="col-12 col-md-5 col-lg-3">
-                        <label class="reserva-vuelo-edit-label">Cantidad de asientos</label>
-                        <input type="number"
-                               min="1"
-                               class="form-control reserva-vuelo-edit-input"
-                               @bind="cantidadSeleccionada" />
+                        <label class="form-label">Cantidad de asientos</label>
+                        <input type="number" min="1" class="form-control" @bind="cantidadSeleccionada" />
                     </div>
 
                     <div class="col-12 col-md-7 col-lg-3">
-                        <button type="button"
-                                class="btn reserva-vuelo-edit-btn-add w-100"
-                                @onclick="AgregarDetalle">
-                            <i class="bi bi-plus-circle me-2"></i>Agregar vuelo
+                        <button type="button" class="btn btn-primary w-100" @onclick="AgregarDetalle">
+                            <i class="bi bi-plus-circle"></i> Agregar vuelo
                         </button>
                     </div>
 
                 </div>
             </div>
-        </section>
+        </div>
 
-        <section class="reserva-vuelo-edit-card">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
 
-            <div class="reserva-vuelo-edit-card-header reserva-vuelo-edit-list-header">
-                <div>
-                    <h5>Detalle de vuelos</h5>
-                    <p>Revisa los vuelos incluidos en esta reserva.</p>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h5 class="mb-1">Detalle de vuelos</h5>
+                        <p class="text-muted mb-0">Revisa los vuelos incluidos en esta reserva.</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary">@reserva.Detalles.Count vuelos</span>
                 </div>
-
-                <span class="reserva-vuelo-edit-count">
-                    @reserva.Detalles.Count vuelos
-                </span>
-            </div>
-
-            <div class="reserva-vuelo-edit-body reserva-vuelo-edit-table-body">
 
                 @if (!reserva.Detalles.Any())
                 {
-                    <div class="reserva-vuelo-edit-empty">
-                        <div class="reserva-vuelo-edit-empty-icon">
-                            <i class="bi bi-airplane"></i>
-                        </div>
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-airplane fs-2 d-block mb-2"></i>
                         <h6>No hay vuelos agregados</h6>
-                        <p>Agrega al menos un vuelo para modificar la reserva.</p>
+                        <p class="mb-0">Agrega al menos un vuelo para modificar la reserva.</p>
                     </div>
                 }
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle reserva-vuelo-edit-table">
+                        <table class="table table-hover align-middle">
                             <thead>
                                 <tr>
                                     <th>Vuelo</th>
@@ -202,7 +180,7 @@
                                         </td>
                                         <td class="text-center">
                                             <button type="button"
-                                                    class="btn btn-sm reserva-vuelo-edit-btn-remove"
+                                                    class="btn btn-sm btn-outline-danger"
                                                     @onclick="() => AbrirModalQuitar(d)"
                                                     title="Quitar vuelo">
                                                 <i class="bi bi-trash"></i>
@@ -215,78 +193,63 @@
                     </div>
                 }
 
-            </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-3">
+                    <div class="card bg-light" style="min-width: 260px;">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <span>Total de la reserva</span>
+                            <h4 class="mb-0 text-success">
+                                @reserva.Detalles.Sum(d => d.CantidadAsientos * d.PrecioUnitario).ToString("C")
+                            </h4>
+                        </div>
+                    </div>
 
-            <div class="reserva-vuelo-edit-footer">
-                <div class="reserva-vuelo-edit-total">
-                    <span>Total de la reserva</span>
-                    <h3>
-                        @reserva.Detalles.Sum(d => d.CantidadAsientos * d.PrecioUnitario).ToString("C")
-                    </h3>
+                    <div class="d-flex gap-2">
+                        <a href="/ReservaVuelos/Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="button" class="btn btn-primary" @onclick="Modificar">
+                            <i class="bi bi-floppy"></i> Guardar cambios
+                        </button>
+                    </div>
                 </div>
 
-                <div class="reserva-vuelo-edit-footer-actions">
-                    <a href="/ReservaVuelos/Index" class="btn reserva-vuelo-edit-btn-cancel">
-                        <i class="bi bi-x-circle me-2"></i>Cancelar
-                    </a>
-
-                    <button type="button"
-                            class="btn reserva-vuelo-edit-btn-save"
-                            @onclick="Modificar">
-                        <i class="bi bi-floppy me-2"></i>Guardar cambios
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-danger" @onclick="Eliminar">
+                        <i class="bi bi-trash"></i> Eliminar reserva completa
                     </button>
                 </div>
-            </div>
 
-            <div class="reserva-vuelo-edit-delete-area">
-                <button type="button"
-                        class="btn reserva-vuelo-edit-btn-delete-reserva"
-                        @onclick="Eliminar">
-                    <i class="bi bi-trash me-2"></i>Eliminar reserva completa
-                </button>
             </div>
-
-        </section>
+        </div>
     }
 
 </div>
 
 @if (mostrarModalQuitar)
 {
-    <div class="reserva-vuelo-edit-modal-backdrop">
-        <div class="modal-dialog modal-dialog-centered reserva-vuelo-edit-modal-dialog">
-            <div class="modal-content reserva-vuelo-edit-modal-content">
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal d-block" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
 
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="bi bi-exclamation-circle text-warning me-2"></i>
-                        Confirmar eliminacion
+                        <i class="bi bi-exclamation-circle text-warning"></i> Confirmar eliminacion
                     </h5>
-                    <button type="button"
-                            class="btn-close"
-                            aria-label="Cerrar"
-                            @onclick="CerrarModalQuitar">
-                    </button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" @onclick="CerrarModalQuitar"></button>
                 </div>
 
                 <div class="modal-body">
                     <p class="mb-0">
-                        Desea quitar este vuelo del detalle? Sus valores se cargaran
-                        en el formulario para que pueda ajustarlos.
+                        Desea quitar este vuelo del detalle? Sus valores se cargaran en el formulario para que pueda ajustarlos.
                     </p>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button"
-                            class="btn reserva-vuelo-edit-btn-cancel"
-                            @onclick="CerrarModalQuitar">
-                        Cancelar
-                    </button>
-
-                    <button type="button"
-                            class="btn reserva-vuelo-edit-btn-delete-confirm"
-                            @onclick="ConfirmarQuitarDetalle">
-                        <i class="bi bi-trash me-2"></i>Quitar vuelo
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModalQuitar">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarQuitarDetalle">
+                        <i class="bi bi-trash"></i> Quitar vuelo
                     </button>
                 </div>
 
@@ -297,40 +260,29 @@
 
 @if (mostrarModalEliminar)
 {
-    <div class="reserva-vuelo-edit-modal-backdrop">
-        <div class="modal-dialog modal-dialog-centered reserva-vuelo-edit-modal-dialog">
-            <div class="modal-content reserva-vuelo-edit-modal-content">
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal d-block" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
 
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="bi bi-exclamation-triangle text-danger me-2"></i>
-                        Confirmar eliminacion
+                        <i class="bi bi-exclamation-triangle text-danger"></i> Confirmar eliminacion
                     </h5>
-                    <button type="button"
-                            class="btn-close"
-                            aria-label="Cerrar"
-                            @onclick="CerrarModalEliminar">
-                    </button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" @onclick="CerrarModalEliminar"></button>
                 </div>
 
                 <div class="modal-body">
                     <p class="mb-0">
-                        Esta seguro de eliminar esta reserva? Los asientos se restauraran
-                        automaticamente. Esta accion no se puede deshacer.
+                        Esta seguro de eliminar esta reserva? Los asientos se restauraran automaticamente. Esta accion no se puede deshacer.
                     </p>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button"
-                            class="btn reserva-vuelo-edit-btn-cancel"
-                            @onclick="CerrarModalEliminar">
-                        Cancelar
-                    </button>
-
-                    <button type="button"
-                            class="btn reserva-vuelo-edit-btn-delete-confirm"
-                            @onclick="ConfirmarEliminar">
-                        <i class="bi bi-trash me-2"></i>Eliminar reserva
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModalEliminar">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminar">
+                        <i class="bi bi-trash"></i> Eliminar reserva
                     </button>
                 </div>
 

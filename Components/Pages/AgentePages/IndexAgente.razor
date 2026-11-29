@@ -1,4 +1,6 @@
 ﻿@page "/Agentes/Index"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
@@ -7,64 +9,53 @@
 
 <PageTitle>Agentes - ViajaYa</PageTitle>
 
-<div class="agentes-page">
+<div class="container py-4">
 
-    <a href="/" class="back-link">
-        <i class="bi bi-arrow-left me-2"></i>
-        Volver al inicio
+    <a href="/Admin" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver al inicio
     </a>
 
-    <div class="agentes-header">
-
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <span class="section-tag">Administracion</span>
-            <h1>Gestion de Agentes</h1>
-            <p>Consulta y administra los agentes registrados en ViajaYa.</p>
+            <span class="badge bg-primary-subtle text-primary mb-1">Administracion</span>
+            <h3 class="mb-0">Gestion de Agentes</h3>
+            <p class="text-muted mb-0">Consulta y administra los agentes registrados en ViajaYa.</p>
         </div>
 
-        <a href="/Agentes/Create" class="btn-new-agente">
-            <i class="bi bi-plus-circle"></i>
-            Nuevo agente
-        </a>
+        <div class="d-flex gap-2">
+            <a href="/Reportes/Agentes/Pdf" target="_blank" class="btn btn-outline-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Generar reporte PDF
+            </a>
 
+            <a href="/Agentes/Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo agente
+            </a>
+        </div>
     </div>
 
     @if (agentes is not null)
     {
-        <div class="agentes-stats">
-
-            <div class="d-flex align-items-center gap-3">
-                <div class="stat-icon">
-                    <i class="bi bi-people"></i>
-                </div>
-
+        <div class="card shadow-sm mb-3" style="max-width: 280px;">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="bi bi-people fs-2 text-primary"></i>
                 <div>
                     <p class="text-muted mb-1">Total de agentes</p>
                     <h3 class="fw-bold mb-0">@agentes.Count</h3>
                 </div>
             </div>
-
         </div>
     }
 
-    <div class="agentes-card">
+    <div class="card shadow-sm">
+        <div class="card-body">
 
-        <div class="card-heading">
-            <h5>
-                <i class="bi bi-funnel text-primary me-2"></i>
-                Buscar agentes
-            </h5>
+            <h5><i class="bi bi-funnel"></i> Buscar agentes</h5>
+            <p class="text-muted">Selecciona un criterio para filtrar los registros.</p>
 
-            <p>Selecciona un criterio para filtrar los registros.</p>
-        </div>
+            <div class="row g-3 mb-3">
 
-        <div class="search-panel">
-
-            <div class="row g-3">
-
-                <div class="col-12 col-md-4 filter-field">
-                    <label>Filtrar por</label>
-
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Filtrar por</label>
                     <select class="form-select" @bind="criterioSeleccionado">
                         <option value="">Elija una opcion</option>
                         <option value="agenteId">ID</option>
@@ -73,73 +64,54 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-md-6 filter-field">
-                    <label>Busqueda</label>
-
-                    <div class="input-group search-field">
-                        <span class="input-group-text">
-                            <i class="bi bi-search"></i>
-                        </span>
-
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Busqueda</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
                         <input type="text"
                                class="form-control"
                                placeholder="Escribe para buscar..."
                                @bind="textoBusqueda"
                                @bind:event="oninput"
                                @onkeyup="ManejarTecla" />
-
-                        <button class="btn-search" @onclick="Buscar">
-                            Buscar
-                        </button>
+                        <button class="btn btn-primary" @onclick="Buscar">Buscar</button>
                     </div>
                 </div>
 
-                <div class="col-12 col-md-2 filter-field d-flex flex-column justify-content-end">
-                    <label class="d-none d-md-block">&nbsp;</label>
-
-                    <button class="btn btn-outline-secondary btn-clear"
-                            @onclick="Limpiar">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        Limpiar
+                <div class="col-12 col-md-2 d-flex align-items-end">
+                    <button class="btn btn-outline-secondary w-100" @onclick="Limpiar">
+                        <i class="bi bi-arrow-counterclockwise"></i> Limpiar
                     </button>
                 </div>
 
             </div>
 
-        </div>
-
-        @if (agentes is null)
-        {
-            <div class="loading-state">
-                <div class="spinner-border text-primary"></div>
-                <p class="mt-3">Cargando agentes...</p>
-            </div>
-        }
-        else if (agentes.Count == 0)
-        {
-            <div class="empty-state">
-                <i class="bi bi-person-x"></i>
-                <h5>No se encontraron agentes</h5>
-                <p>No hay registros que coincidan con la busqueda.</p>
-            </div>
-        }
-        else
-        {
-            <div class="table-container">
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
+            @if (agentes is null)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-3">Cargando agentes...</p>
+                </div>
+            }
+            else if (agentes.Count == 0)
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-person-x fs-2 d-block mb-2"></i>
+                    <h5>No se encontraron agentes</h5>
+                    <p class="mb-0">No hay registros que coincidan con la busqueda.</p>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-between align-items-center mb-2">
                     <h6 class="fw-bold mb-0">Listado de agentes</h6>
-
-                    <span class="records-badge">
-                        @agentes.Count registros
-                    </span>
+                    <span class="badge bg-primary-subtle text-primary">@agentes.Count registros</span>
                 </div>
 
                 <div class="table-responsive">
-
                     <QuickGrid Items="@agentes.AsQueryable()"
                                Pagination="@paginacion"
-                               Class="agentes-table">
+                               Class="table table-hover align-middle">
 
                         <PropertyColumn Property="@(a => a.AgenteId)"
                                         Title="ID"
@@ -154,28 +126,21 @@
                                         Sortable="true" />
 
                         <TemplateColumn Title="Opciones">
-                            <a href="@($"/Agentes/Edit/{context.AgenteId}")"
-                               class="btn-edit-agente">
-                                <i class="bi bi-pencil-square"></i>
-                                Editar
+                            <a href="@($"/Agentes/Edit/{context.AgenteId}")" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil-square"></i> Editar
                             </a>
                         </TemplateColumn>
 
                     </QuickGrid>
-
                 </div>
 
-            </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="text-muted small">Mostrando @agentes.Count agentes registrados.</span>
+                    <Paginator State="@paginacion" />
+                </div>
+            }
 
-            <div class="table-footer">
-                <span>
-                    Mostrando @agentes.Count agentes registrados.
-                </span>
-
-                <Paginator State="@paginacion" />
-            </div>
-        }
-
+        </div>
     </div>
 
 </div>

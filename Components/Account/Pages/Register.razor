@@ -1,64 +1,84 @@
 ﻿@page "/Account/Register"
 
 @using System.ComponentModel.DataAnnotations
-@using System.Text
-@using System.Text.Encodings.Web
 @using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
 @using ViajaYa.Data
+@using ViajaYa.Models
+@using ViajaYa.Services
 
 @inject UserManager<ApplicationUser> UserManager
 @inject IUserStore<ApplicationUser> UserStore
 @inject SignInManager<ApplicationUser> SignInManager
-@inject IEmailSender<ApplicationUser> EmailSender
 @inject ILogger<Register> Logger
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
+@inject ClienteService ClienteService
 
-<PageTitle>Register</PageTitle>
+<PageTitle>Registrarse - ViajaYa</PageTitle>
 
-<h1>Register</h1>
+<div class="auth-container">
+    <div class="auth-card card shadow-sm">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-airplane-engines-fill auth-icon"></i>
+                <h2 class="mt-2">Crear cuenta</h2>
+                <p class="text-muted">Unite a ViajaYa y empeza a reservar</p>
+            </div>
 
-<div class="row">
-    <div class="col-lg-6">
-        <StatusMessage Message="@Message" />
-        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
-            <DataAnnotationsValidator />
-            <h2>Create a new account.</h2>
+            <StatusMessage Message="@Message" />
+
+            <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+                <DataAnnotationsValidator />
+                <div role="alert" aria-atomic="true">
+                    <ValidationSummary class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Nombre" id="Input.Nombre" class="form-control" placeholder="Nombre completo" />
+                    <label for="Input.Nombre">Nombre completo</label>
+                    <ValidationMessage For="() => Input.Nombre" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Cedula" id="Input.Cedula" class="form-control" placeholder="Cedula" />
+                    <label for="Input.Cedula">Cedula</label>
+                    <ValidationMessage For="() => Input.Cedula" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Telefono" id="Input.Telefono" class="form-control" placeholder="Telefono" />
+                    <label for="Input.Telefono">Telefono</label>
+                    <ValidationMessage For="() => Input.Telefono" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <label for="Input.Email">Correo electronico</label>
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                    <label for="Input.Password">Contrasena</label>
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                    <label for="Input.ConfirmPassword">Confirmar contrasena</label>
+                    <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                </div>
+
+                <button type="submit" class="w-100 btn btn-lg btn-primary">Crear cuenta</button>
+            </EditForm>
+
             <hr />
-            <div role="alert" aria-atomic="true">
-                <ValidationSummary class="text-danger" />
-            </div>
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label for="Input.Email">
-                    <DisplayName For="() => Input.Email" />
-                </label>
-                <ValidationMessage For="() => Input.Email" class="text-danger" />
-            </div>
-            <div class="form-floating mb-3">
-                <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label for="Input.Password">
-                    <DisplayName For="() => Input.Password" />
-                </label>
-                <ValidationMessage For="() => Input.Password" class="text-danger" />
-            </div>
-            <div class="form-floating mb-3">
-                <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label for="Input.ConfirmPassword" class="form-label">
-                    <DisplayName For="() => Input.ConfirmPassword" />
-                </label>
-                <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
-            </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </EditForm>
-    </div>
-    <div class="col-lg-4 col-lg-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            <ExternalLoginPicker />
-        </section>
+
+            <p class="text-center mb-0">
+                Ya tenes cuenta?
+                <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Inicia sesion</a>
+            </p>
+        </div>
     </div>
 </div>
 
@@ -93,28 +113,24 @@
             return;
         }
 
-        Logger.LogInformation("User created a new account with password.");
+        Logger.LogInformation("Se creo una cuenta nueva.");
 
-        var userId = await UserManager.GetUserIdAsync(user);
-        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
-        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
-            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
-            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code, ["returnUrl"] = ReturnUrl });
+        await UserManager.AddToRoleAsync(user, "Cliente");
 
-        await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
-
-        if (!await SignInManager.CanSignInAsync(user))
+        var cliente = new Cliente
         {
-            RedirectManager.RedirectTo(
-                "Account/RegisterConfirmation",
-                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
-        }
-        else
-        {
-            await SignInManager.SignInAsync(user, isPersistent: false);
-            RedirectManager.RedirectTo(ReturnUrl);
-        }
+            Nombre = Input.Nombre,
+            Cedula = Input.Cedula,
+            Telefono = Input.Telefono,
+            Email = Input.Email,
+            ApplicationUserId = user.Id
+        };
+
+        await ClienteService.Guardar(cliente);
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+
+        RedirectManager.RedirectTo("/cliente");
     }
 
     private ApplicationUser CreateUser()
@@ -125,8 +141,7 @@
         }
         catch
         {
-            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
-                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+            throw new InvalidOperationException($"No se pudo crear una instancia de '{nameof(ApplicationUser)}'.");
         }
     }
 
@@ -141,6 +156,18 @@
 
     private sealed class InputModel
     {
+        [Required(ErrorMessage = "El nombre es obligatorio")]
+        [StringLength(100)]
+        public string Nombre { get; set; } = "";
+
+        [Required(ErrorMessage = "La cedula es obligatoria")]
+        [StringLength(20)]
+        public string Cedula { get; set; } = "";
+
+        [Required(ErrorMessage = "El telefono es obligatorio")]
+        [StringLength(20)]
+        public string Telefono { get; set; } = "";
+
         [Required]
         [EmailAddress]
         [Display(Name = "Email")]

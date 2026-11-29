@@ -14,8 +14,9 @@ public class ReservaVuelo
     [ForeignKey(nameof(ClienteId))]
     public Cliente? Cliente { get; set; }
 
-    [Required(ErrorMessage = "Debe seleccionar un agente")]
-    public int AgenteId { get; set; }
+    // Opcional: cuando el cliente reserva por su cuenta, se asigna el
+    // "Agente virtual" automaticamente (ver AgenteService.ObtenerOCrearAgenteVirtual).
+    public int? AgenteId { get; set; }
 
     [ForeignKey(nameof(AgenteId))]
     public Agente? Agente { get; set; }

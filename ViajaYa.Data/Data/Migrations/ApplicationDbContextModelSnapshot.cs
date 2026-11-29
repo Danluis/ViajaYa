@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122142220_AjustesFinalesModelos";
+    public override string LastMigrationId => "20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -319,6 +319,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("ApplicationUserId")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Cedula")
                     .IsRequired()
                     .HasMaxLength(20)
@@ -340,6 +343,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.HasKey("ClienteId");
+
+                b.HasIndex("ApplicationUserId");
 
                 b.ToTable("Clientes");
             });
@@ -467,7 +472,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<int>("AgenteId")
+                b.Property<int?>("AgenteId")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("ClienteId")
@@ -496,7 +501,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<int>("AgenteId")
+                b.Property<int?>("AgenteId")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("ClienteId")
@@ -617,6 +622,15 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("ViajaYa.Models.Cliente", b =>
+            {
+                b.HasOne("ViajaYa.Data.ApplicationUser", "ApplicationUser")
+                    .WithMany()
+                    .HasForeignKey("ApplicationUserId");
+
+                b.Navigation("ApplicationUser");
+            });
+
         modelBuilder.Entity("ViajaYa.Models.DetalleReservaHotel", b =>
             {
                 b.HasOne("ViajaYa.Models.Hotel", "Hotel")
@@ -670,9 +684,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("ViajaYa.Models.Agente", "Agente")
                     .WithMany()
-                    .HasForeignKey("AgenteId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .HasForeignKey("AgenteId");
 
                 b.HasOne("ViajaYa.Models.Cliente", "Cliente")
                     .WithMany()
@@ -689,9 +701,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("ViajaYa.Models.Agente", "Agente")
                     .WithMany()
-                    .HasForeignKey("AgenteId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .HasForeignKey("AgenteId");
 
                 b.HasOne("ViajaYa.Models.Cliente", "Cliente")
                     .WithMany()

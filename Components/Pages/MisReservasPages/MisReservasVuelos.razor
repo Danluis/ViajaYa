@@ -1,0 +1,139 @@
+﻿@page "/MisReservas/Vuelos"
+@attribute [Authorize(Roles = "Cliente")]
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using ViajaYa.Models
+@using ViajaYa.Services
+@using ViajaYa.Extensors
+
+@inject ReservaVueloService ReservaVueloService
+@inject ClienteService ClienteService
+@inject ToastService toastService
+
+<PageTitle>Mis Vuelos - ViajaYa</PageTitle>
+
+<div class="container py-4">
+
+    <a href="/cliente" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+    <h3><i class="bi bi-airplane-engines"></i> Mis vuelos reservados</h3>
+    <p class="text-muted">Revisa el estado de tus reservas y cancelalas si lo necesitas.</p>
+
+    @if (reservas is null)
+    {
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Cargando tus reservas...</p>
+        </div>
+    }
+    else if (reservas.Count == 0)
+    {
+        <div class="alert alert-info">
+            Todavia no tenes vuelos reservados. <a href="/Reservar/Vuelo">Reserva tu primer vuelo</a>.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var reserva in reservas)
+            {
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title">Reserva #@reserva.ReservaVueloId</h5>
+                                <span class="badge @(EsCancelada(reserva.Estado) ? "bg-danger" : "bg-success")">
+                                    @reserva.Estado
+                                </span>
+                            </div>
+
+                            <p class="text-muted mb-2">Fecha de reserva: @reserva.FechaReserva.ToShortDateString()</p>
+
+                            @foreach (var detalle in reserva.Detalles)
+                            {
+                                <p class="mb-1">
+                                    <i class="bi bi-airplane"></i>
+                                    @detalle.Vuelo?.NumeroVuelo - @detalle.Vuelo?.Destino?.Ciudad
+                                    (@detalle.CantidadAsientos asiento(s) - $@(detalle.PrecioUnitario * detalle.CantidadAsientos))
+                                </p>
+                            }
+
+                            @if (!EsCancelada(reserva.Estado))
+                            {
+                                <button class="btn btn-outline-danger btn-sm mt-2" @onclick="@(() => Cancelar(reserva.ReservaVueloId))">
+                                    <i class="bi bi-x-circle"></i> Cancelar
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private List<ReservaVuelo>? reservas;
+    private int clienteId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarReservas();
+    }
+
+    private async Task CargarReservas()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (userId is null)
+        {
+            reservas = new List<ReservaVuelo>();
+            return;
+        }
+
+        var clienteResultado = await ClienteService.GetList(c => c.ApplicationUserId == userId);
+        var cliente = clienteResultado.IsSuccess ? clienteResultado.Value!.FirstOrDefault() : null;
+
+        if (cliente is null)
+        {
+            reservas = new List<ReservaVuelo>();
+            return;
+        }
+
+        clienteId = cliente.ClienteId;
+
+        var resultado = await ReservaVueloService.GetList(r => r.ClienteId == clienteId);
+        reservas = resultado.IsSuccess
+            ? resultado.Value!.OrderByDescending(r => r.FechaReserva).ToList()
+            : new List<ReservaVuelo>();
+    }
+
+    private static bool EsCancelada(string estado)
+    {
+        return string.Equals(estado?.Trim(), "Cancelada", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task Cancelar(int id)
+    {
+        var resultado = await ReservaVueloService.CancelarAsync(id);
+
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("La reserva ha sido cancelada.");
+            await CargarReservas();
+        }
+        else
+        {
+            toastService.ShowError(resultado.Error.Description);
+        }
+    }
+}
