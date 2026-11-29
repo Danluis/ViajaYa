@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using ViajaYa.Data;
 
 namespace ViajaYa.Models;
 
@@ -23,4 +25,12 @@ public class Cliente
     [EmailAddress(ErrorMessage = "Formato de email invalido")]
     [StringLength(100)]
     public string Email { get; set; } = string.Empty;
+
+    // Vincula este Cliente con la cuenta de Identity que lo creo al registrarse.
+    // Nullable porque un Cliente creado por el admin manualmente puede no tener
+    // una cuenta de usuario asociada.
+    public string? ApplicationUserId { get; set; }
+
+    [ForeignKey(nameof(ApplicationUserId))]
+    public ApplicationUser? ApplicationUser { get; set; }
 }

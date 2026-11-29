@@ -1,4 +1,6 @@
 ﻿@page "/Destinos/Edit/{DestinoId:int}"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using ViajaYa.Extensors
@@ -9,136 +11,104 @@
 
 <PageTitle>Editar Destino - ViajaYa</PageTitle>
 
-<div class="hotel-edit-page">
+<div class="container py-4">
 
-    <a href="/Destinos/Index" class="hotel-back-link">
-        <i class="bi bi-arrow-left me-2"></i>
-        Volver a destinos
+    <a href="/Destinos/Index" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a destinos
     </a>
 
     @if (destino.DestinoId == 0)
     {
-        <div class="hotel-loading">
-            <div class="spinner-border text-primary"></div>
-            <p>Cargando informacion del destino...</p>
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-3">Cargando informacion del destino...</p>
         </div>
     }
     else
     {
-        <div class="hotel-edit-header">
-            <div class="header-icon">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
                 <i class="bi bi-geo-alt-fill"></i>
             </div>
-
             <div>
-                <h1>Editar destino</h1>
-                <p>Modifica la informacion del destino seleccionado.</p>
+                <h3 class="mb-0">Editar destino</h3>
+                <p class="text-muted mb-0">Modifica la informacion del destino seleccionado.</p>
             </div>
         </div>
 
-        <div class="hotel-edit-card">
+        <div class="card shadow-sm">
+            <div class="card-body">
 
-            <EditForm Model="destino" OnValidSubmit="@Modificar">
-                <DataAnnotationsValidator />
+                <EditForm Model="destino" OnValidSubmit="@Modificar">
+                    <DataAnnotationsValidator />
 
-                <div class="hotel-edit-body">
-
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <div>
-                            <h5 class="hotel-section-title">
-                                <i class="bi bi-geo-alt"></i>
-                                Informacion del destino
-                            </h5>
-
-                            <p class="hotel-section-description">
-                                Actualiza los datos principales de este destino.
-                            </p>
+                            <h5 class="mb-1"><i class="bi bi-geo-alt"></i> Informacion del destino</h5>
+                            <p class="text-muted mb-0">Actualiza los datos principales de este destino.</p>
                         </div>
-
-                        <span class="hotel-id-badge">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
                             Destino #@destino.DestinoId
                         </span>
-
                     </div>
 
-                    <hr class="hotel-form-divider" />
+                    <hr />
 
-                    <div class="row g-4">
+                    <div class="row g-3">
 
-                        <div class="col-12 col-md-6 hotel-field">
-                            <label>Ciudad</label>
-
+                        <div class="col-md-6">
+                            <label class="form-label">Ciudad</label>
                             <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-building"></i>
-                                </span>
-
+                                <span class="input-group-text"><i class="bi bi-building"></i></span>
                                 <InputText class="form-control"
                                            placeholder="Ingrese la ciudad"
                                            @bind-Value="destino.Ciudad" />
                             </div>
-
-                            <ValidationMessage For="@(() => destino.Ciudad)" />
+                            <ValidationMessage For="@(() => destino.Ciudad)" class="text-danger" />
                         </div>
 
-                        <div class="col-12 col-md-6 hotel-field">
-                            <label>Pais</label>
-
+                        <div class="col-md-6">
+                            <label class="form-label">Pais</label>
                             <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-globe"></i>
-                                </span>
-
+                                <span class="input-group-text"><i class="bi bi-globe"></i></span>
                                 <InputText class="form-control"
                                            placeholder="Ingrese el pais"
                                            @bind-Value="destino.Pais" />
                             </div>
-
-                            <ValidationMessage For="@(() => destino.Pais)" />
+                            <ValidationMessage For="@(() => destino.Pais)" class="text-danger" />
                         </div>
 
-                        <div class="col-12 hotel-field">
-                            <label>Descripcion</label>
-
+                        <div class="col-12">
+                            <label class="form-label">Descripcion</label>
                             <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-chat-left-text"></i>
-                                </span>
-
+                                <span class="input-group-text"><i class="bi bi-chat-left-text"></i></span>
                                 <InputTextArea class="form-control"
                                                placeholder="Ingrese una descripcion del destino"
                                                @bind-Value="destino.Descripcion" />
                             </div>
-
-                            <ValidationMessage For="@(() => destino.Descripcion)" />
+                            <ValidationMessage For="@(() => destino.Descripcion)" class="text-danger" />
                         </div>
 
                     </div>
 
-                </div>
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <button type="button" class="btn btn-outline-danger" @onclick="Eliminar">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </button>
 
-                <div class="hotel-edit-footer">
+                        <div class="d-flex gap-2">
+                            <a href="/Destinos/Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Guardar cambios
+                            </button>
+                        </div>
+                    </div>
 
-                    <a href="/Destinos/Index" class="hotel-btn-cancel">
-                        <i class="bi bi-x-lg"></i>
-                        Cancelar
-                    </a>
+                </EditForm>
 
-                    <button type="submit" class="hotel-btn-save">
-                        <i class="bi bi-check-lg"></i>
-                        Guardar cambios
-                    </button>
-
-                    <button type="button" class="hotel-btn-delete" @onclick="Eliminar">
-                        <i class="bi bi-trash"></i>
-                        Eliminar
-                    </button>
-
-                </div>
-
-            </EditForm>
-
+            </div>
         </div>
     }
 
@@ -146,35 +116,24 @@
 
 @if (mostrarModal)
 {
-    <div class="hotel-modal">
-        <div class="modal-dialog">
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
 
                 <div class="modal-header">
                     <h5 class="modal-title">Confirmar eliminacion</h5>
-
-                    <button type="button"
-                            class="btn-close"
-                            @onclick="CerrarModal">
-                    </button>
+                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
 
                 <div class="modal-body">
-                    <p>Esta seguro de eliminar este destino? Esta accion no se puede deshacer.</p>
+                    <p class="mb-0">Esta seguro de eliminar este destino? Esta accion no se puede deshacer.</p>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button"
-                            class="btn btn-secondary"
-                            @onclick="CerrarModal">
-                        Cancelar
-                    </button>
-
-                    <button type="button"
-                            class="btn btn-danger"
-                            @onclick="ConfirmarEliminar">
-                        Eliminar
-                    </button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminar">Eliminar</button>
                 </div>
 
             </div>

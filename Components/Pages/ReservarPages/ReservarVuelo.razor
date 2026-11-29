@@ -1,0 +1,177 @@
+﻿@page "/Reservar/Vuelo"
+@attribute [Authorize(Roles = "Cliente")]
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using ViajaYa.Models
+@using ViajaYa.Services
+@using ViajaYa.Extensors
+
+@inject VueloService VueloService
+@inject ReservaVueloService ReservaVueloService
+@inject ClienteService ClienteService
+@inject AgenteService AgenteService
+@inject ToastService toastService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Reservar Vuelo - ViajaYa</PageTitle>
+
+<div class="container py-4">
+
+    <a href="/cliente" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3><i class="bi bi-airplane-engines"></i> Reservar vuelo</h3>
+            <p class="text-muted">Elegi tu vuelo y la cantidad de asientos.</p>
+
+            @if (vuelos is null)
+            {
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Cargando vuelos disponibles...</p>
+                </div>
+            }
+            else if (vuelos.Count == 0)
+            {
+                <div class="alert alert-info">No hay vuelos con asientos disponibles por el momento.</div>
+            }
+            else
+            {
+                <EditForm Model="formulario" OnValidSubmit="@Reservar">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Vuelo</label>
+                        <select class="form-select" @bind="formulario.VueloId">
+                            <option value="0">Elija un vuelo</option>
+                            @foreach (var v in vuelos)
+                            {
+                                <option value="@v.VueloId">
+                                    @v.NumeroVuelo - @v.Aerolinea?.Nombre - @v.Destino?.Ciudad (@v.FechaSalida.ToShortDateString()) - $@v.Precio (@v.AsientosDisponibles disp.)
+                                </option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => formulario.VueloId)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad de asientos</label>
+                        <InputNumber class="form-control" @bind-Value="formulario.CantidadAsientos" />
+                        <ValidationMessage For="@(() => formulario.CantidadAsientos)" />
+                    </div>
+
+                    @if (vueloSeleccionado is not null)
+                    {
+                        <p class="text-muted">
+                            Precio total estimado: <strong>$@(vueloSeleccionado.Precio * formulario.CantidadAsientos)</strong>
+                        </p>
+                    }
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle"></i> Confirmar reserva
+                    </button>
+                </EditForm>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private List<Vuelo>? vuelos;
+    private Cliente? clienteActual;
+    private FormularioReserva formulario = new();
+
+    private Vuelo? vueloSeleccionado => vuelos?.FirstOrDefault(v => v.VueloId == formulario.VueloId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCliente();
+
+        var resultado = await VueloService.GetList(v => v.AsientosDisponibles > 0);
+        vuelos = resultado.IsSuccess ? resultado.Value! : new List<Vuelo>();
+    }
+
+    private async Task CargarCliente()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (userId is null)
+            return;
+
+        var resultado = await ClienteService.GetList(c => c.ApplicationUserId == userId);
+
+        if (resultado.IsSuccess)
+        {
+            clienteActual = resultado.Value!.FirstOrDefault();
+        }
+    }
+
+    private async Task Reservar()
+    {
+        if (clienteActual is null)
+        {
+            toastService.ShowError("No se encontro un cliente vinculado a tu cuenta.");
+            return;
+        }
+
+        var vuelo = vuelos?.FirstOrDefault(v => v.VueloId == formulario.VueloId);
+
+        if (vuelo is null)
+        {
+            toastService.ShowError("Debes seleccionar un vuelo valido.");
+            return;
+        }
+
+        var agenteVirtualId = await AgenteService.ObtenerOCrearAgenteVirtualAsync();
+
+        var reserva = new ReservaVuelo
+        {
+            ClienteId = clienteActual.ClienteId,
+            AgenteId = agenteVirtualId,
+            FechaReserva = DateTime.Today,
+            Estado = "Confirmada",
+            Detalles = new List<DetalleReservaVuelo>
+            {
+                new DetalleReservaVuelo
+                {
+                    VueloId = vuelo.VueloId,
+                    CantidadAsientos = formulario.CantidadAsientos,
+                    PrecioUnitario = vuelo.Precio
+                }
+            }
+        };
+
+        var resultado = await ReservaVueloService.Guardar(reserva);
+
+        resultado.OnSuccess(() =>
+        {
+            toastService.ShowSuccess("Tu vuelo ha sido reservado exitosamente.");
+            NavigationManager.NavigateTo("/MisReservas/Vuelos");
+        });
+
+        resultado.OnFailure(() =>
+        {
+            toastService.ShowError(resultado.Error.Description);
+        });
+    }
+
+    private sealed class FormularioReserva
+    {
+        [Range(1, int.MaxValue, ErrorMessage = "Debes seleccionar un vuelo")]
+        public int VueloId { get; set; }
+
+        [Required(ErrorMessage = "La cantidad de asientos es obligatoria")]
+        [Range(1, 100, ErrorMessage = "Debes reservar al menos 1 asiento")]
+        public int CantidadAsientos { get; set; } = 1;
+    }
+}

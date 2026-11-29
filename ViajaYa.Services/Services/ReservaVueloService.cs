@@ -229,4 +229,34 @@ public class ReservaVueloService : IServiceResult<ReservaVuelo, int>
             }
         }
     }
+
+    public async Task<Result> CancelarAsync(int id)
+    {
+        try
+        {
+            using var context = await _factory.CreateDbContextAsync();
+
+            var entidad = await context.ReservaVuelos
+                .Include(r => r.Detalles)
+                .FirstOrDefaultAsync(r => r.ReservaVueloId == id);
+
+            if (entidad == null)
+                return Result.Failure(new Error("NoEncontrado", "La reserva no existe"));
+
+            if (EsCancelada(entidad.Estado))
+                return Result.Failure(new Error("YaCancelada", "La reserva ya estaba cancelada"));
+
+            await DevolverAsientos(context, entidad.Detalles);
+
+            entidad.Estado = "Cancelada";
+
+            await context.SaveChangesAsync();
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure(new Error("ErrorCancelar", ex.Message));
+        }
+    }
 }

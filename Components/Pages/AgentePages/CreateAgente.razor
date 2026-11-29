@@ -1,4 +1,6 @@
 ﻿@page "/Agentes/Create"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using ViajaYa.Extensors
@@ -8,96 +10,66 @@
 
 <PageTitle>Nuevo Agente - ViajaYa</PageTitle>
 
-<div class="agente-form-page">
+<div class="container py-4">
 
-    <a href="/Agentes/Index" class="agente-back-link">
-        <i class="bi bi-arrow-left me-2"></i>
-        Volver a agentes
+    <a href="/Agentes/Index" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a agentes
     </a>
 
-    <div class="agente-form-header">
-        <div class="header-icon">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
             <i class="bi bi-person-plus"></i>
         </div>
-
         <div>
-            <h1>Registrar agente</h1>
-            <p>Completa los datos para registrar un nuevo agente.</p>
+            <h3 class="mb-0">Registrar agente</h3>
+            <p class="text-muted mb-0">Completa los datos para registrar un nuevo agente.</p>
         </div>
     </div>
 
-    <div class="agente-form-card">
+    <div class="card shadow-sm">
+        <div class="card-body">
 
-        <EditForm Model="agente" OnValidSubmit="@Guardar">
-            <DataAnnotationsValidator />
+            <EditForm Model="agente" OnValidSubmit="@Guardar">
+                <DataAnnotationsValidator />
 
-            <div class="agente-form-body">
+                <h5><i class="bi bi-person-vcard"></i> Informacion del agente</h5>
+                <p class="text-muted">Introduce el nombre y el codigo correspondiente al agente.</p>
+                <hr />
 
-                <h5 class="agente-section-title">
-                    <i class="bi bi-person-vcard me-2"></i>
-                    Informacion del agente
-                </h5>
-
-                <p class="agente-section-description">
-                    Introduce el nombre y el codigo correspondiente al agente.
-                </p>
-
-                <hr class="agente-form-divider" />
-
-                <div class="row g-4">
-
-                    <div class="col-12 agente-field">
-                        <label>Nombre</label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-person"></i>
-                            </span>
-
-                            <InputText class="form-control"
-                                       placeholder="Ingrese el nombre del agente"
-                                       @bind-Value="agente.Nombre" />
-                        </div>
-
-                        <ValidationMessage For="@(() => agente.Nombre)" />
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <InputText class="form-control"
+                                   placeholder="Ingrese el nombre del agente"
+                                   @bind-Value="agente.Nombre" />
                     </div>
-
-                    <div class="col-12 agente-field">
-                        <label>Codigo</label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-upc-scan"></i>
-                            </span>
-
-                            <InputText class="form-control"
-                                       placeholder="Ingrese el codigo del agente"
-                                       @bind-Value="agente.Codigo" />
-                        </div>
-
-                        <ValidationMessage For="@(() => agente.Codigo)" />
-                    </div>
-
+                    <ValidationMessage For="@(() => agente.Nombre)" class="text-danger" />
                 </div>
 
-            </div>
+                <div class="mb-3">
+                    <label class="form-label">Codigo</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                        <InputText class="form-control"
+                                   placeholder="Ingrese el codigo del agente"
+                                   @bind-Value="agente.Codigo" />
+                    </div>
+                    <ValidationMessage For="@(() => agente.Codigo)" class="text-danger" />
+                </div>
 
-            <div class="agente-form-footer">
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="/Agentes/Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-floppy"></i> Guardar agente
+                    </button>
+                </div>
 
-                <a href="/Agentes/Index" class="agente-btn-cancel">
-                    <i class="bi bi-x-lg"></i>
-                    Cancelar
-                </a>
+            </EditForm>
 
-                <button type="submit" class="agente-btn-save">
-                    <i class="bi bi-floppy"></i>
-                    Guardar agente
-                </button>
-
-            </div>
-
-        </EditForm>
-
+        </div>
     </div>
 
 </div>

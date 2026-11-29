@@ -1,99 +1,78 @@
 ﻿@page "/"
+@using Microsoft.AspNetCore.Components.Authorization
 
-<PageTitle>Inicio - ViajaYa</PageTitle>
+@inject NavigationManager NavigationManager
 
-<div class="dashboard">
+<PageTitle>ViajaYa - Tu proxima aventura empieza aqui</PageTitle>
 
-    <div class="dashboard-header">
-        <div>
-            <span class="dashboard-tag">PANEL PRINCIPAL</span>
-            <h1>Bienvenido a ViajaYa</h1>
-            <p>Administra tus viajes, clientes, reservas y servicios desde un solo lugar.</p>
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <i class="bi bi-airplane-engines-fill" style="font-size: 3rem; color: var(--bs-primary, #0d6efd);"></i>
+        <h1 class="mt-3">Bienvenido a ViajaYa</h1>
+        <p class="lead text-muted">Reserva vuelos y hospedajes en un solo lugar, de forma simple y rapida.</p>
+
+        <div class="mt-4">
+            <a href="/Account/Login" class="btn btn-primary btn-lg me-2">Iniciar sesion</a>
+            <a href="/Account/Register" class="btn btn-outline-primary btn-lg">Registrarse</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-airplane fs-1 text-primary"></i>
+                    <h5 class="mt-3">Reserva tu vuelo</h5>
+                    <p class="text-muted">Elegi entre nuestros destinos disponibles y reserva en minutos.</p>
+                </div>
+            </div>
         </div>
 
-        <div class="dashboard-icon">
-            <i class="bi bi-airplane-engines-fill"></i>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-building fs-1 text-primary"></i>
+                    <h5 class="mt-3">Reserva tu hospedaje</h5>
+                    <p class="text-muted">Encontra el hotel ideal para tu proximo viaje.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-list-check fs-1 text-primary"></i>
+                    <h5 class="mt-3">Gestiona tus reservas</h5>
+                    <p class="text-muted">Consulta el estado de tus reservas y cancelalas cuando quieras.</p>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="dashboard-section">
-        <h2>Gestion del sistema</h2>
-        <p>Selecciona el modulo al que deseas acceder.</p>
-    </div>
-
-    <div class="module-grid">
-
-        <a href="/Clientes/Index" class="module-card">
-            <div class="module-icon blue">
-                <i class="bi bi-people-fill"></i>
-            </div>
-            <h3>Clientes</h3>
-            <p>Administra la informacion de los clientes.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/Agentes/Index" class="module-card">
-            <div class="module-icon purple">
-                <i class="bi bi-person-badge-fill"></i>
-            </div>
-            <h3>Agentes</h3>
-            <p>Gestiona los agentes de viajes.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/Aerolineas/Index" class="module-card">
-            <div class="module-icon orange">
-                <i class="bi bi-airplane-fill"></i>
-            </div>
-            <h3>Aerolineas</h3>
-            <p>Administra las aerolineas disponibles.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/Destinos/Index" class="module-card">
-            <div class="module-icon green">
-                <i class="bi bi-geo-alt-fill"></i>
-            </div>
-            <h3>Destinos</h3>
-            <p>Gestiona los destinos de viaje.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/Vuelos/Index" class="module-card">
-            <div class="module-icon cyan">
-                <i class="bi bi-ticket-perforated-fill"></i>
-            </div>
-            <h3>Vuelos</h3>
-            <p>Consulta y administra los vuelos.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/Hoteles/Index" class="module-card">
-            <div class="module-icon pink">
-                <i class="bi bi-building"></i>
-            </div>
-            <h3>Hoteles</h3>
-            <p>Administra los hoteles disponibles.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/ReservaVuelos/Index" class="module-card">
-            <div class="module-icon indigo">
-                <i class="bi bi-calendar-check-fill"></i>
-            </div>
-            <h3>Reservas de vuelos</h3>
-            <p>Consulta y gestiona las reservas de vuelos.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-        <a href="/ReservaHoteles/Index" class="module-card">
-            <div class="module-icon teal">
-                <i class="bi bi-house-check-fill"></i>
-            </div>
-            <h3>Reservas de hoteles</h3>
-            <p>Administra las reservas de alojamiento.</p>
-            <span>Acceder <i class="bi bi-arrow-right"></i></span>
-        </a>
-
-    </div>
 </div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null)
+            return;
+
+        var authState = await AuthState;
+
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            if (authState.User.IsInRole("Administrador"))
+            {
+                NavigationManager.NavigateTo("/Admin");
+            }
+            else if (authState.User.IsInRole("Cliente"))
+            {
+                NavigationManager.NavigateTo("/Cliente");
+            }
+        }
+    }
+}

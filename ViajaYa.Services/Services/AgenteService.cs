@@ -64,4 +64,28 @@ public class AgenteService : IServiceResult<Agente, int>
             return Result.Failure(new Error("ErrorEliminar", ex.Message));
         }
     }
+
+    public async Task<int> ObtenerOCrearAgenteVirtualAsync()
+    {
+        const string nombreVirtual = "Reserva en Linea";
+
+        using var context = await _factory.CreateDbContextAsync();
+
+        var agenteVirtual = await context.Agentes
+            .FirstOrDefaultAsync(a => a.Nombre == nombreVirtual);
+
+        if (agenteVirtual is not null)
+            return agenteVirtual.AgenteId;
+
+        agenteVirtual = new Agente
+        {
+            Nombre = nombreVirtual,
+            Codigo = "ONLINE"
+        };
+
+        context.Agentes.Add(agenteVirtual);
+        await context.SaveChangesAsync();
+
+        return agenteVirtual.AgenteId;
+    }
 }

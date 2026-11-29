@@ -14,8 +14,7 @@ public class ReservaHotel
     [ForeignKey(nameof(ClienteId))]
     public Cliente? Cliente { get; set; }
 
-    [Required(ErrorMessage = "Debe seleccionar un agente")]
-    public int AgenteId { get; set; }
+    public int? AgenteId { get; set; }
 
     [ForeignKey(nameof(AgenteId))]
     public Agente? Agente { get; set; }

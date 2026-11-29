@@ -1,4 +1,6 @@
 ﻿@page "/Aerolineas/Edit/{AerolineaId:int}"
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using ViajaYa.Extensors
@@ -8,119 +10,85 @@
 
 <PageTitle>Modificar Aerolinea - ViajaYa</PageTitle>
 
-<div class="aerolinea-edit-page">
+<div class="container py-4">
 
-    <div class="aerolinea-edit-back">
-        <a href="/Aerolineas/Index">
-            <i class="bi bi-arrow-left"></i>
-            Volver a aerolineas
-        </a>
-    </div>
+    <a href="/Aerolineas/Index" class="d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a aerolineas
+    </a>
 
     @if (aerolinea.AerolineaId == 0)
     {
-        <div class="aerolinea-loading">
+        <div class="text-center py-5">
             <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">Cargando...</span>
             </div>
-            <p>Cargando informacion de la aerolinea...</p>
+            <p class="mt-2">Cargando informacion de la aerolinea...</p>
         </div>
     }
     else
     {
-        <div class="aerolinea-edit-header">
-            <div class="header-icon">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
                 <i class="bi bi-airplane-engines"></i>
             </div>
-
-            <div class="edit-header-info">
-                <span class="section-tag">ACTUALIZAR REGISTRO</span>
-                <h3>Modificar aerolinea</h3>
-                <p>Actualiza la informacion de esta aerolinea.</p>
+            <div class="flex-grow-1">
+                <span class="badge bg-primary-subtle text-primary mb-1">ACTUALIZAR REGISTRO</span>
+                <h3 class="mb-0">Modificar aerolinea</h3>
+                <p class="text-muted mb-0">Actualiza la informacion de esta aerolinea.</p>
             </div>
-
-            <span class="aerolinea-id-badge">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
                 ID: @aerolinea.AerolineaId
             </span>
         </div>
 
-        <div class="aerolinea-edit-card">
+        <div class="card shadow-sm">
+            <div class="card-body">
 
-            <EditForm Model="aerolinea" OnValidSubmit="@Modificar">
-                <DataAnnotationsValidator />
+                <EditForm Model="aerolinea" OnValidSubmit="@Modificar">
+                    <DataAnnotationsValidator />
 
-                <div class="aerolinea-edit-body">
+                    <h5><i class="bi bi-info-circle"></i> Informacion de la aerolinea</h5>
+                    <p class="text-muted">Modifica los datos principales de la aerolinea.</p>
+                    <hr />
 
-                    <div class="aerolinea-section-title">
-                        <div>
-                            <h5>
-                                <i class="bi bi-info-circle"></i>
-                                Informacion de la aerolinea
-                            </h5>
-                            <p>Modifica los datos principales de la aerolinea.</p>
-                        </div>
-                    </div>
-
-                    <div class="aerolinea-form-divider"></div>
-
-                    <div class="aerolinea-edit-field">
-                        <label>Nombre de la aerolinea</label>
-
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de la aerolinea</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-airplane"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-airplane"></i></span>
                             <InputText class="form-control"
                                        placeholder="Ingrese el nombre de la aerolinea"
                                        @bind-Value="aerolinea.Nombre" />
                         </div>
-
-                        <ValidationMessage For="@(() => aerolinea.Nombre)" />
+                        <ValidationMessage For="@(() => aerolinea.Nombre)" class="text-danger" />
                     </div>
 
-                    <div class="aerolinea-edit-field">
-                        <label>Pais de origen</label>
-
+                    <div class="mb-3">
+                        <label class="form-label">Pais de origen</label>
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-globe-americas"></i>
-                            </span>
-
+                            <span class="input-group-text"><i class="bi bi-globe-americas"></i></span>
                             <InputText class="form-control"
                                        placeholder="Ingrese el pais de origen"
                                        @bind-Value="aerolinea.Pais" />
                         </div>
-
-                        <ValidationMessage For="@(() => aerolinea.Pais)" />
+                        <ValidationMessage For="@(() => aerolinea.Pais)" class="text-danger" />
                     </div>
 
-                </div>
-
-                <div class="aerolinea-edit-footer">
-
-                    <button type="button"
-                            class="aerolinea-btn-delete"
-                            @onclick="Eliminar">
-                        <i class="bi bi-trash"></i>
-                        Eliminar
-                    </button>
-
-                    <div class="aerolinea-edit-actions">
-                        <a href="/Aerolineas/Index" class="aerolinea-btn-cancel">
-                            Cancelar
-                        </a>
-
-                        <button type="submit" class="aerolinea-btn-save">
-                            <i class="bi bi-floppy"></i>
-                            Guardar cambios
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <button type="button" class="btn btn-outline-danger" @onclick="Eliminar">
+                            <i class="bi bi-trash"></i> Eliminar
                         </button>
+
+                        <div class="d-flex gap-2">
+                            <a href="/Aerolineas/Index" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-floppy"></i> Guardar cambios
+                            </button>
+                        </div>
                     </div>
 
-                </div>
+                </EditForm>
 
-            </EditForm>
-
+            </div>
         </div>
     }
 
@@ -128,45 +96,29 @@
 
 @if (mostrarModal)
 {
-    <div class="aerolinea-modal">
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal d-block" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
 
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="bi bi-exclamation-triangle"></i>
+                        <i class="bi bi-exclamation-triangle text-danger"></i>
                         Confirmar eliminacion
                     </h5>
-
-                    <button type="button"
-                            class="btn-close"
-                            aria-label="Cerrar"
-                            @onclick="CerrarModal">
-                    </button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" @onclick="CerrarModal"></button>
                 </div>
 
                 <div class="modal-body">
-                    <p class="modal-question">
-                        Estas seguro de eliminar esta aerolinea?
-                    </p>
-
-                    <p class="modal-description">
-                        Esta accion no se puede deshacer.
-                    </p>
+                    <p class="fw-semibold mb-1">Estas seguro de eliminar esta aerolinea?</p>
+                    <p class="text-muted mb-0">Esta accion no se puede deshacer.</p>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button"
-                            class="modal-btn-cancel"
-                            @onclick="CerrarModal">
-                        Cancelar
-                    </button>
-
-                    <button type="button"
-                            class="modal-btn-delete"
-                            @onclick="ConfirmarEliminar">
-                        <i class="bi bi-trash"></i>
-                        Eliminar
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminar">
+                        <i class="bi bi-trash"></i> Eliminar
                     </button>
                 </div>
 
