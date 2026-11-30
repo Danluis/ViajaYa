@@ -28,6 +28,14 @@ builder.Services.AddAuthentication(options =>
     .AddIdentityCookies();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+var sqliteBuilder = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(connectionString);
+var directorioBaseDeDatos = Path.GetDirectoryName(sqliteBuilder.DataSource);
+if (!string.IsNullOrEmpty(directorioBaseDeDatos))
+{
+    Directory.CreateDirectory(directorioBaseDeDatos);
+}
+
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
