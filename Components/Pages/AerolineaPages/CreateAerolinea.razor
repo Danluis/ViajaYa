@@ -1,9 +1,12 @@
 ﻿@page "/Aerolineas/Create"
+@rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using ViajaYa.Extensors
+
 @inject AerolineaService AerolineaService
 @inject ToastService toastService
 @inject NavigationManager NavigationManager
@@ -17,7 +20,8 @@
     </a>
 
     <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
+        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center"
+             style="width: 56px; height: 56px; font-size: 1.5rem;">
             <i class="bi bi-airplane-engines"></i>
         </div>
         <div>
@@ -30,7 +34,10 @@
     <div class="card shadow-sm">
         <div class="card-body">
 
-            <EditForm Model="aerolinea" OnValidSubmit="@Guardar">
+            <EditForm Model="aerolinea"
+                      OnValidSubmit="@Guardar"
+                      FormName="CrearAerolinea">
+
                 <DataAnnotationsValidator />
 
                 <h5><i class="bi bi-info-circle"></i> Informacion de la aerolinea</h5>
@@ -40,7 +47,9 @@
                 <div class="mb-3">
                     <label class="form-label">Nombre de la aerolinea</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-airplane"></i></span>
+                        <span class="input-group-text">
+                            <i class="bi bi-airplane"></i>
+                        </span>
                         <InputText class="form-control"
                                    placeholder="Ingrese el nombre de la aerolinea"
                                    @bind-Value="aerolinea.Nombre" />
@@ -51,7 +60,9 @@
                 <div class="mb-3">
                     <label class="form-label">Pais de origen</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-globe-americas"></i></span>
+                        <span class="input-group-text">
+                            <i class="bi bi-globe-americas"></i>
+                        </span>
                         <InputText class="form-control"
                                    placeholder="Ingrese el pais de origen"
                                    @bind-Value="aerolinea.Pais" />
@@ -60,7 +71,10 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a href="/Aerolineas/Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <a href="/Aerolineas/Index" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-floppy"></i> Guardar aerolinea
                     </button>
