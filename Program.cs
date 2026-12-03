@@ -38,8 +38,6 @@ var connectionString = builder.Configuration
     ?? throw new InvalidOperationException(
         "No se encontro la cadena de conexion 'DefaultConnection'.");
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-
 var sqliteBuilder = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(connectionString);
 var directorioBaseDeDatos = Path.GetDirectoryName(sqliteBuilder.DataSource);
 if (!string.IsNullOrEmpty(directorioBaseDeDatos))
