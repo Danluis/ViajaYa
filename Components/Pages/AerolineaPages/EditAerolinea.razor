@@ -1,4 +1,5 @@
-﻿@page "/Aerolineas/Edit/{AerolineaId:int}"
+@page "/Aerolineas/Edit/{AerolineaId:int}"
+@rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador")]
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models

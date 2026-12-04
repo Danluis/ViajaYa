@@ -3,65 +3,75 @@ using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using ViajaYa.Data;
 
 #nullable disable
 
-namespace ViajaYa.Migrations;
+namespace ViajaYa.Data.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional")]
-partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
+partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 {
-    /// <inheritdoc />
-    protected override void BuildTargetModel(ModelBuilder modelBuilder)
+    // If you encounter a merge conflict in the line below, it means you need to
+    // discard one of the migration branches and recreate its migrations on top of
+    // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
+    public override string LastMigrationId => "20261204125529_InitialCreateSqlServer";
+
+    protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder
+            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+
+        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Name")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<string>("NormalizedName")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.HasKey("Id");
 
                 b.HasIndex("NormalizedName")
                     .IsUnique()
-                    .HasDatabaseName("RoleNameIndex");
+                    .HasDatabaseName("RoleNameIndex")
+                    .HasFilter("[NormalizedName] IS NOT NULL");
 
                 b.ToTable("AspNetRoles");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
-                b.Property<int>("Id")
+                var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("RoleId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
 
@@ -72,19 +82,21 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
             {
-                b.Property<int>("Id")
+                var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
 
@@ -97,18 +109,18 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
             {
                 b.Property<string>("LoginProvider")
                     .HasMaxLength(128)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(128)");
 
                 b.Property<string>("ProviderKey")
                     .HasMaxLength(128)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(128)");
 
                 b.Property<string>("ProviderDisplayName")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("LoginProvider", "ProviderKey");
 
@@ -121,11 +133,11 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
             {
                 b.Property<byte[]>("CredentialId")
                     .HasMaxLength(1024)
-                    .HasColumnType("BLOB");
+                    .HasColumnType("varbinary(1024)");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>.Data#IdentityPasskeyData", b1 =>
                     {
@@ -152,13 +164,13 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
                         b1.Property<byte[]>("PublicKey")
                             .IsRequired();
 
-                        b1.Property<uint>("SignCount");
+                        b1.Property<long>("SignCount");
 
                         b1.PrimitiveCollection<string>("Transports");
 
                         b1
                             .ToJson("Data")
-                            .HasColumnType("TEXT");
+                            .HasColumnType("nvarchar(max)");
                     });
 
                 b.HasKey("CredentialId");
@@ -171,10 +183,10 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
             {
                 b.Property<string>("UserId")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("RoleId")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("UserId", "RoleId");
 
@@ -186,18 +198,18 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
             {
                 b.Property<string>("UserId")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("LoginProvider")
                     .HasMaxLength(128)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(128)");
 
                 b.Property<string>("Name")
                     .HasMaxLength(128)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(128)");
 
                 b.Property<string>("Value")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.HasKey("UserId", "LoginProvider", "Name");
 
@@ -207,55 +219,55 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
         modelBuilder.Entity("ViajaYa.Data.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<int>("AccessFailedCount")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Email")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<bool>("EmailConfirmed")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("bit");
 
                 b.Property<bool>("LockoutEnabled")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("bit");
 
                 b.Property<DateTimeOffset?>("LockoutEnd")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<string>("NormalizedUserName")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<string>("PasswordHash")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("PhoneNumber")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<bool>("PhoneNumberConfirmed")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("bit");
 
                 b.Property<string>("SecurityStamp")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<bool>("TwoFactorEnabled")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("bit");
 
                 b.Property<string>("UserName")
                     .HasMaxLength(256)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(256)");
 
                 b.HasKey("Id");
 
@@ -264,26 +276,29 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
                 b.HasIndex("NormalizedUserName")
                     .IsUnique()
-                    .HasDatabaseName("UserNameIndex");
+                    .HasDatabaseName("UserNameIndex")
+                    .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("AspNetUsers");
             });
 
         modelBuilder.Entity("ViajaYa.Models.Aerolinea", b =>
             {
-                b.Property<int>("AerolineaId")
+                var aerolineaId = b.Property<int>("AerolineaId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(aerolineaId);
 
                 b.Property<string>("Nombre")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<string>("Pais")
                     .IsRequired()
                     .HasMaxLength(60)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(60)");
 
                 b.HasKey("AerolineaId");
 
@@ -292,19 +307,21 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.Agente", b =>
             {
-                b.Property<int>("AgenteId")
+                var agenteId = b.Property<int>("AgenteId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(agenteId);
 
                 b.Property<string>("Codigo")
                     .IsRequired()
                     .HasMaxLength(20)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<string>("Nombre")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(100)");
 
                 b.HasKey("AgenteId");
 
@@ -313,32 +330,34 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.Cliente", b =>
             {
-                b.Property<int>("ClienteId")
+                var clienteId = b.Property<int>("ClienteId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(clienteId);
 
                 b.Property<string>("ApplicationUserId")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("Cedula")
                     .IsRequired()
                     .HasMaxLength(20)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<string>("Email")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<string>("Nombre")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<string>("Telefono")
                     .IsRequired()
                     .HasMaxLength(20)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(20)");
 
                 b.HasKey("ClienteId");
 
@@ -349,23 +368,25 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.Destino", b =>
             {
-                b.Property<int>("DestinoId")
+                var destinoId = b.Property<int>("DestinoId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(destinoId);
 
                 b.Property<string>("Ciudad")
                     .IsRequired()
                     .HasMaxLength(80)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(80)");
 
                 b.Property<string>("Descripcion")
                     .HasMaxLength(300)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(300)");
 
                 b.Property<string>("Pais")
                     .IsRequired()
                     .HasMaxLength(60)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(60)");
 
                 b.HasKey("DestinoId");
 
@@ -374,24 +395,26 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.DetalleReservaHotel", b =>
             {
-                b.Property<int>("DetalleId")
+                var detalleId = b.Property<int>("DetalleId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(detalleId);
 
                 b.Property<int>("CantidadHabitaciones")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("CantidadNoches")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("HotelId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<decimal>("PrecioUnitario")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("decimal(18,2)");
 
                 b.Property<int>("ReservaHotelId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.HasKey("DetalleId");
 
@@ -404,21 +427,23 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.DetalleReservaVuelo", b =>
             {
-                b.Property<int>("DetalleId")
+                var detalleId = b.Property<int>("DetalleId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(detalleId);
 
                 b.Property<int>("CantidadAsientos")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<decimal>("PrecioUnitario")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("decimal(18,2)");
 
                 b.Property<int>("ReservaVueloId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("VueloId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.HasKey("DetalleId");
 
@@ -431,31 +456,33 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.Hotel", b =>
             {
-                b.Property<int>("HotelId")
+                var hotelId = b.Property<int>("HotelId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(hotelId);
 
                 b.Property<int>("Categoria")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("DestinoId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("Direccion")
                     .IsRequired()
                     .HasMaxLength(150)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(150)");
 
                 b.Property<int>("HabitacionesDisponibles")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("Nombre")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<decimal>("PrecioPorNoche")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("decimal(18,2)");
 
                 b.HasKey("HotelId");
 
@@ -466,23 +493,25 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.ReservaHotel", b =>
             {
-                b.Property<int>("ReservaHotelId")
+                var reservaHotelId = b.Property<int>("ReservaHotelId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(reservaHotelId);
 
                 b.Property<int?>("AgenteId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("ClienteId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("Estado")
                     .IsRequired()
                     .HasMaxLength(20)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<DateTime>("FechaReserva")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.HasKey("ReservaHotelId");
 
@@ -495,23 +524,25 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.ReservaVuelo", b =>
             {
-                b.Property<int>("ReservaVueloId")
+                var reservaVueloId = b.Property<int>("ReservaVueloId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(reservaVueloId);
 
                 b.Property<int?>("AgenteId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("ClienteId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("Estado")
                     .IsRequired()
                     .HasMaxLength(20)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<DateTime>("FechaReserva")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.HasKey("ReservaVueloId");
 
@@ -524,32 +555,34 @@ partial class _20261127162525_AgregarVinculoClienteUsuarioYAgenteOpcional
 
         modelBuilder.Entity("ViajaYa.Models.Vuelo", b =>
             {
-                b.Property<int>("VueloId")
+                var vueloId = b.Property<int>("VueloId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(vueloId);
 
                 b.Property<int>("AerolineaId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("AsientosDisponibles")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<int>("DestinoId")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<DateTime>("FechaLlegada")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<DateTime>("FechaSalida")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("NumeroVuelo")
                     .IsRequired()
                     .HasMaxLength(20)
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<decimal>("Precio")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("decimal(18,2)");
 
                 b.HasKey("VueloId");
 
