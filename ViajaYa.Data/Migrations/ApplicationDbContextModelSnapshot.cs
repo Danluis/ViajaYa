@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204125529_InitialCreateSqlServer";
+    public override string LastMigrationId => "20261204221007_ConfigurarPrecisionDecimales";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -411,6 +411,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<decimal>("PrecioUnitario")
+                    .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
                 b.Property<int>("ReservaHotelId")
@@ -437,6 +438,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<decimal>("PrecioUnitario")
+                    .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
                 b.Property<int>("ReservaVueloId")
@@ -482,6 +484,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(100)");
 
                 b.Property<decimal>("PrecioPorNoche")
+                    .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
                 b.HasKey("HotelId");
@@ -582,6 +585,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(20)");
 
                 b.Property<decimal>("Precio")
+                    .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
                 b.HasKey("VueloId");

@@ -21,5 +21,21 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<DetalleReservaHotel>()
+            .Property(x => x.PrecioUnitario)
+            .HasPrecision(18, 2);
+
+        builder.Entity<DetalleReservaVuelo>()
+            .Property(x => x.PrecioUnitario)
+            .HasPrecision(18, 2);
+
+        builder.Entity<Hotel>()
+            .Property(x => x.PrecioPorNoche)
+            .HasPrecision(18, 2);
+
+        builder.Entity<Vuelo>()
+            .Property(x => x.Precio)
+            .HasPrecision(18, 2);
     }
 }

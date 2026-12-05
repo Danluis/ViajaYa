@@ -32,14 +32,20 @@ builder.Services.AddAuthentication(options =>
 })
 .AddIdentityCookies();
 
-// Conexion a SQL Server
+// Conexion a SQL Server con reintentos automaticos para Azure SQL
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "No se encontro la cadena de conexion 'DefaultConnection'.");
 
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString, sqlOptions =>
+    {
+        sqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 6,
+            maxRetryDelay: TimeSpan.FromSeconds(15),
+            errorNumbersToAdd: null);
+    }));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -101,14 +107,20 @@ app.MapAdditionalIdentityEndpoints();
 app.MapReportesEndpoints();
 
 // Migraciones y creacion de roles
-using (var scope = app.Services.CreateScope())
+try
 {
+    using var scope = app.Services.CreateScope();
+
     var dbContextFactory = scope.ServiceProvider
         .GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
 
     using var context = await dbContextFactory.CreateDbContextAsync();
 
+    // Aplicar migraciones pendientes
     await context.Database.MigrateAsync();
+
+    app.Logger.LogInformation(
+        "Migraciones de la base de datos aplicadas correctamente.");
 
     var roleManager = scope.ServiceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
@@ -116,17 +128,27 @@ using (var scope = app.Services.CreateScope())
     var userManager = scope.ServiceProvider
         .GetRequiredService<UserManager<ApplicationUser>>();
 
+    // Crear roles iniciales
     string[] roles = { "Administrador", "Cliente" };
 
     foreach (var rol in roles)
     {
         if (!await roleManager.RoleExistsAsync(rol))
         {
-            await roleManager.CreateAsync(new IdentityRole(rol));
+            var resultadoRol = await roleManager.CreateAsync(
+                new IdentityRole(rol));
+
+            if (!resultadoRol.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "No se pudo crear el rol " + rol + ": " +
+                    string.Join("; ",
+                        resultadoRol.Errors.Select(e => e.Description)));
+            }
         }
     }
 
-    // Crear administrador inicial si no existe uno
+    // Crear administrador inicial si no existe
     var usuariosAdministradores =
         await userManager.GetUsersInRoleAsync("Administrador");
 
@@ -157,7 +179,8 @@ using (var scope = app.Services.CreateScope())
                 {
                     throw new InvalidOperationException(
                         "No se pudo crear el administrador inicial: " +
-                        string.Join("; ", resultado.Errors.Select(e => e.Description)));
+                        string.Join("; ",
+                            resultado.Errors.Select(e => e.Description)));
                 }
             }
 
@@ -165,9 +188,18 @@ using (var scope = app.Services.CreateScope())
                 adminUser,
                 "Administrador"))
             {
-                await userManager.AddToRoleAsync(
-                    adminUser,
-                    "Administrador");
+                var resultadoAsignacion =
+                    await userManager.AddToRoleAsync(
+                        adminUser,
+                        "Administrador");
+
+                if (!resultadoAsignacion.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        "No se pudo asignar el rol Administrador: " +
+                        string.Join("; ",
+                            resultadoAsignacion.Errors.Select(e => e.Description)));
+                }
             }
         }
         else
@@ -178,6 +210,15 @@ using (var scope = app.Services.CreateScope())
                 "Se omite la creacion automatica.");
         }
     }
+}
+catch (Exception ex)
+{
+    app.Logger.LogCritical(
+        ex,
+        "Error al conectar con la base de datos, aplicar migraciones " +
+        "o configurar los roles iniciales.");
+
+    throw;
 }
 
 app.Run();
