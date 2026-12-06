@@ -7,20 +7,19 @@ namespace ViajaYa.Tests;
 
 public class AerolineaServiceTests : IDisposable
 {
+    private readonly DbContextOptions<ApplicationDbContext> _opciones;
     private readonly TestDbContextFactory _factory;
     private readonly AerolineaService _service;
 
     public AerolineaServiceTests()
     {
-        var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaTests;Trusted_Connection=True;TrustServerCertificate=True")
-            .Options;
+        _opciones = TestDatabaseConfig.CreateOptions(out _);
 
-        using var context = new ApplicationDbContext(opciones);
+        using var context = new ApplicationDbContext(_opciones);
         context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
-        _factory = new TestDbContextFactory(opciones);
+        _factory = new TestDbContextFactory(_opciones);
         _service = new AerolineaService(_factory);
     }
 
@@ -180,6 +179,15 @@ public class AerolineaServiceTests : IDisposable
 
     public void Dispose()
     {
+        try
+        {
+            using var context = new ApplicationDbContext(_opciones);
+            context.Database.EnsureDeleted();
+        }
+        catch
+        {
+            // Evita fallos en Dispose si ya fue eliminada o no llego a crearse
+        }
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>

@@ -5,22 +5,21 @@ using ViajaYa.Services;
 
 namespace ViajaYa.Tests;
 
-public class HotelServiceTests
+public class HotelServiceTests : IDisposable
 {
+    private readonly DbContextOptions<ApplicationDbContext> _opciones;
     private readonly TestDbContextFactory _factory;
     private readonly HotelService _service;
 
     public HotelServiceTests()
     {
-        var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaHotelTests;Trusted_Connection=True;TrustServerCertificate=True")
-            .Options;
+        _opciones = TestDatabaseConfig.CreateOptions(out _);
 
-        using var context = new ApplicationDbContext(opciones);
+        using var context = new ApplicationDbContext(_opciones);
         context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
-        _factory = new TestDbContextFactory(opciones);
+        _factory = new TestDbContextFactory(_opciones);
         _service = new HotelService(_factory);
     }
 
@@ -243,6 +242,19 @@ public class HotelServiceTests
             HabitacionesDisponibles = 50,
             PrecioPorNoche = 150
         };
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            using var context = new ApplicationDbContext(_opciones);
+            context.Database.EnsureDeleted();
+        }
+        catch
+        {
+            // Evita fallos en Dispose si ya fue eliminada o no llego a crearse
+        }
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>

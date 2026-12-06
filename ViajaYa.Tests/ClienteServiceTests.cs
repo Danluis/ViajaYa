@@ -5,22 +5,21 @@ using ViajaYa.Services;
 
 namespace ViajaYa.Tests;
 
-public class ClienteServiceTests
+public class ClienteServiceTests : IDisposable
 {
+    private readonly DbContextOptions<ApplicationDbContext> _opciones;
     private readonly TestDbContextFactory _factory;
     private readonly ClienteService _service;
 
     public ClienteServiceTests()
     {
-        var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaClienteTests;Trusted_Connection=True;TrustServerCertificate=True")
-            .Options;
+        _opciones = TestDatabaseConfig.CreateOptions(out _);
 
-        using var context = new ApplicationDbContext(opciones);
+        using var context = new ApplicationDbContext(_opciones);
         context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
-        _factory = new TestDbContextFactory(opciones);
+        _factory = new TestDbContextFactory(_opciones);
         _service = new ClienteService(_factory);
     }
 
@@ -200,6 +199,19 @@ public class ClienteServiceTests
         var resultado = await _service.Eliminar(999);
 
         Assert.False(resultado.IsSuccess);
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            using var context = new ApplicationDbContext(_opciones);
+            context.Database.EnsureDeleted();
+        }
+        catch
+        {
+            // Evita fallos en Dispose si ya fue eliminada o no llego a crearse
+        }
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>
