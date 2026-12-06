@@ -1,27 +1,23 @@
-﻿using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using ViajaYa.Data;
 using ViajaYa.Models;
 using ViajaYa.Services;
 
 namespace ViajaYa.Tests;
 
-public class VueloServiceTests : IDisposable
+public class VueloServiceTests
 {
-    private readonly SqliteConnection _conexion;
     private readonly TestDbContextFactory _factory;
     private readonly VueloService _service;
 
     public VueloServiceTests()
     {
-        _conexion = new SqliteConnection("Data Source=:memory:");
-        _conexion.Open();
-
         var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlite(_conexion)
+            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaVueloTests;Trusted_Connection=True;TrustServerCertificate=True")
             .Options;
 
         using var context = new ApplicationDbContext(opciones);
+        context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
         _factory = new TestDbContextFactory(opciones);
@@ -307,11 +303,6 @@ public class VueloServiceTests : IDisposable
             AsientosDisponibles = 150,
             Precio = 120
         };
-    }
-
-    public void Dispose()
-    {
-        _conexion.Dispose();
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>

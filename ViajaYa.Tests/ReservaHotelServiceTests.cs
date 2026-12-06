@@ -1,27 +1,23 @@
-﻿using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using ViajaYa.Data;
 using ViajaYa.Models;
 using ViajaYa.Services;
 
 namespace ViajaYa.Tests;
 
-public class ReservaHotelServiceTests : IDisposable
+public class ReservaHotelServiceTests
 {
-    private readonly SqliteConnection _conexion;
     private readonly TestDbContextFactory _factory;
     private readonly ReservaHotelService _service;
 
     public ReservaHotelServiceTests()
     {
-        _conexion = new SqliteConnection("Data Source=:memory:");
-        _conexion.Open();
-
         var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlite(_conexion)
+            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaReservaHotelTests;Trusted_Connection=True;TrustServerCertificate=True")
             .Options;
 
         using var context = new ApplicationDbContext(opciones);
+        context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
         _factory = new TestDbContextFactory(opciones);
@@ -352,11 +348,6 @@ public class ReservaHotelServiceTests : IDisposable
                 }
             }
         };
-    }
-
-    public void Dispose()
-    {
-        _conexion.Dispose();
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>

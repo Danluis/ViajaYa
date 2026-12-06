@@ -1,27 +1,23 @@
-﻿using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using ViajaYa.Data;
 using ViajaYa.Models;
 using ViajaYa.Services;
 
 namespace ViajaYa.Tests;
 
-public class ClienteServiceTests : IDisposable
+public class ClienteServiceTests
 {
-    private readonly SqliteConnection _conexion;
     private readonly TestDbContextFactory _factory;
     private readonly ClienteService _service;
 
     public ClienteServiceTests()
     {
-        _conexion = new SqliteConnection("Data Source=:memory:");
-        _conexion.Open();
-
         var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlite(_conexion)
+            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaClienteTests;Trusted_Connection=True;TrustServerCertificate=True")
             .Options;
 
         using var context = new ApplicationDbContext(opciones);
+        context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
         _factory = new TestDbContextFactory(opciones);
@@ -204,11 +200,6 @@ public class ClienteServiceTests : IDisposable
         var resultado = await _service.Eliminar(999);
 
         Assert.False(resultado.IsSuccess);
-    }
-
-    public void Dispose()
-    {
-        _conexion.Dispose();
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>
