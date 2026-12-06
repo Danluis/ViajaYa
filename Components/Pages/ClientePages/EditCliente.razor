@@ -105,7 +105,7 @@
                                                    autocomplete="off"
                                                    @bind-Value="cliente.Email" />
                                     </div>
-                                    <div class="form-text">Debe ser unico en el sistema.</div>
+                                    <div class="form-text">Debe ser unico. Es tambien el usuario de acceso del cliente.</div>
                                     <ValidationMessage For="@(() => cliente.Email)" class="text-danger small" />
                                 </div>
 
@@ -149,8 +149,11 @@
                 </div>
 
                 <div class="modal-body">
-                    <p class="mb-2">Estas seguro de que deseas eliminar este cliente?</p>
-                    <p class="text-muted small mb-0">Esta accion no se puede deshacer.</p>
+                    <p class="mb-2">Estas seguro de que deseas eliminar a <strong>@cliente.Nombre</strong>?</p>
+                    <p class="text-muted small mb-0">
+                        Tambien se eliminara su cuenta de acceso. Si tiene reservas asociadas, no se podra eliminar.
+                        Esta accion no se puede deshacer.
+                    </p>
                 </div>
 
                 <div class="modal-footer">
