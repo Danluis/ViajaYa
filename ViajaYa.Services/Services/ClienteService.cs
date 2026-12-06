@@ -34,17 +34,42 @@ public class ClienteService : IServiceResult<Cliente, int>
         try
         {
             using var context = await _factory.CreateDbContextAsync();
+
+            var duplicado = await BuscarDuplicado(context, entidad);
+            if (duplicado is not null)
+                return Result.Failure(new Error("Duplicado", duplicado));
+
             if (entidad.ClienteId == 0)
                 context.Clientes.Add(entidad);
             else
                 context.Clientes.Update(entidad);
+
             await context.SaveChangesAsync();
             return Result.Success();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            // Red de seguridad: otro usuario guardo el mismo dato justo antes
+            return Result.Failure(new Error("Duplicado", "Ya existe un cliente con ese correo, cedula o telefono."));
         }
         catch (Exception ex)
         {
             return Result.Failure(new Error("ErrorGuardar", ex.Message));
         }
+    }
+
+    private static async Task<string?> BuscarDuplicado(ApplicationDbContext context, Cliente c)
+    {
+        if (await context.Clientes.AnyAsync(x => x.ClienteId != c.ClienteId && x.Email == c.Email))
+            return "Ya existe un cliente con ese correo electronico.";
+
+        if (await context.Clientes.AnyAsync(x => x.ClienteId != c.ClienteId && x.Cedula == c.Cedula))
+            return "Ya existe un cliente con esa cedula.";
+
+        if (await context.Clientes.AnyAsync(x => x.ClienteId != c.ClienteId && x.Telefono == c.Telefono))
+            return "Ya existe un cliente con ese telefono.";
+
+        return null;
     }
 
     public async Task<Result> Eliminar(int id)

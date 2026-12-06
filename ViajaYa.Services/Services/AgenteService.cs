@@ -34,17 +34,35 @@ public class AgenteService : IServiceResult<Agente, int>
         try
         {
             using var context = await _factory.CreateDbContextAsync();
+
+            var duplicado = await BuscarDuplicado(context, entidad);
+            if (duplicado is not null)
+                return Result.Failure(new Error("Duplicado", duplicado));
+
             if (entidad.AgenteId == 0)
                 context.Agentes.Add(entidad);
             else
                 context.Agentes.Update(entidad);
+
             await context.SaveChangesAsync();
             return Result.Success();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            return Result.Failure(new Error("Duplicado", "Ya existe un agente con ese codigo."));
         }
         catch (Exception ex)
         {
             return Result.Failure(new Error("ErrorGuardar", ex.Message));
         }
+    }
+
+    private static async Task<string?> BuscarDuplicado(ApplicationDbContext context, Agente a)
+    {
+        if (await context.Agentes.AnyAsync(x => x.AgenteId != a.AgenteId && x.Codigo == a.Codigo))
+            return "Ya existe un agente con ese codigo.";
+
+        return null;
     }
 
     public async Task<Result> Eliminar(int id)

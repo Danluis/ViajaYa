@@ -11,129 +11,137 @@
 
 <PageTitle>Editar Destino - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <a href="/Destinos/Index" class="d-inline-block mb-3">
-        <i class="bi bi-arrow-left"></i> Volver a destinos
-    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="/Destinos/Index" class="text-decoration-none">Destinos</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Editar</li>
+        </ol>
+    </nav>
 
-    @if (destino.DestinoId == 0)
-    {
-        <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status"></div>
-            <p class="mt-3">Cargando informacion del destino...</p>
-        </div>
-    }
-    else
-    {
-        <div class="d-flex align-items-center gap-3 mb-4">
-            <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
-                <i class="bi bi-geo-alt-fill"></i>
-            </div>
-            <div>
-                <h3 class="mb-0">Editar destino</h3>
-                <p class="text-muted mb-0">Modifica la informacion del destino seleccionado.</p>
-            </div>
-        </div>
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
 
-        <div class="card shadow-sm">
-            <div class="card-body">
-
-                <EditForm Model="destino" OnValidSubmit="@Modificar">
-                    <DataAnnotationsValidator />
-
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                        <div>
-                            <h5 class="mb-1"><i class="bi bi-geo-alt"></i> Informacion del destino</h5>
-                            <p class="text-muted mb-0">Actualiza los datos principales de este destino.</p>
-                        </div>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                            Destino #@destino.DestinoId
-                        </span>
+            @if (destino.DestinoId == 0)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted mt-3 mb-0">Cargando informacion del destino...</p>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                        <i class="bi bi-geo-alt-fill fs-3"></i>
                     </div>
-
-                    <hr />
-
-                    <div class="row g-3">
-
-                        <div class="col-md-6">
-                            <label class="form-label">Ciudad</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-building"></i></span>
-                                <InputText class="form-control"
-                                           placeholder="Ingrese la ciudad"
-                                           @bind-Value="destino.Ciudad" />
-                            </div>
-                            <ValidationMessage For="@(() => destino.Ciudad)" class="text-danger" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Pais</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-globe"></i></span>
-                                <InputText class="form-control"
-                                           placeholder="Ingrese el pais"
-                                           @bind-Value="destino.Pais" />
-                            </div>
-                            <ValidationMessage For="@(() => destino.Pais)" class="text-danger" />
-                        </div>
-
-                        <div class="col-12">
-                            <label class="form-label">Descripcion</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-chat-left-text"></i></span>
-                                <InputTextArea class="form-control"
-                                               placeholder="Ingrese una descripcion del destino"
-                                               @bind-Value="destino.Descripcion" />
-                            </div>
-                            <ValidationMessage For="@(() => destino.Descripcion)" class="text-danger" />
-                        </div>
-
+                    <div>
+                        <h3 class="fw-bold mb-0">Editar destino</h3>
+                        <p class="text-muted mb-0">Modifica la informacion del destino seleccionado.</p>
                     </div>
+                </div>
 
-                    <div class="d-flex justify-content-between align-items-center mt-4">
-                        <button type="button" class="btn btn-outline-danger" @onclick="Eliminar">
-                            <i class="bi bi-trash"></i> Eliminar
-                        </button>
+                <div class="card shadow-sm">
+                    <EditForm Model="destino" OnValidSubmit="@Modificar">
+                        <DataAnnotationsValidator />
 
-                        <div class="d-flex gap-2">
-                            <a href="/Destinos/Index" class="btn btn-outline-secondary">
-                                <i class="bi bi-x-lg"></i> Cancelar
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-lg"></i> Guardar cambios
+                        <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-geo-alt"></i> Informacion del destino</h6>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+                                Destino #@destino.DestinoId
+                            </span>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Ciudad</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                        <InputText class="form-control"
+                                                   placeholder="Ingrese la ciudad"
+                                                   autocomplete="off"
+                                                   @bind-Value="destino.Ciudad" />
+                                    </div>
+                                    <ValidationMessage For="@(() => destino.Ciudad)" class="text-danger small" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Pais</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-globe"></i></span>
+                                        <InputText class="form-control"
+                                                   placeholder="Ingrese el pais"
+                                                   autocomplete="off"
+                                                   @bind-Value="destino.Pais" />
+                                    </div>
+                                    <ValidationMessage For="@(() => destino.Pais)" class="text-danger small" />
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Descripcion</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-chat-left-text"></i></span>
+                                        <InputTextArea class="form-control"
+                                                       rows="4"
+                                                       placeholder="Ingrese una descripcion del destino"
+                                                       @bind-Value="destino.Descripcion" />
+                                    </div>
+                                    <ValidationMessage For="@(() => destino.Descripcion)" class="text-danger small" />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
+                            <button type="button" class="btn btn-outline-danger" @onclick="Eliminar">
+                                <i class="bi bi-trash"></i> Eliminar
                             </button>
+
+                            <div class="d-flex gap-2">
+                                <a href="/Destinos/Index" class="btn btn-outline-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-floppy"></i> Guardar cambios
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    </EditForm>
+                </div>
+            }
 
-                </EditForm>
-
-            </div>
         </div>
-    }
-
+    </div>
 </div>
 
 @if (mostrarModal)
 {
     <div class="modal-backdrop show"></div>
 
-    <div class="modal d-block" tabindex="-1" role="dialog">
+    <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Confirmar eliminacion</h5>
-                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle text-danger"></i>
+                        Confirmar eliminacion
+                    </h5>
+                    <button type="button" class="btn-close" aria-label="Cerrar" @onclick="CerrarModal"></button>
                 </div>
 
                 <div class="modal-body">
-                    <p class="mb-0">Esta seguro de eliminar este destino? Esta accion no se puede deshacer.</p>
+                    <p class="mb-2">Esta seguro de eliminar este destino?</p>
+                    <p class="text-muted small mb-0">Esta accion no se puede deshacer.</p>
                 </div>
 
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminar">Eliminar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminar">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </button>
                 </div>
 
             </div>

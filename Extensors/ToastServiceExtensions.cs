@@ -10,7 +10,8 @@ public static class ToastServiceExtensions
         {
             Type = toastType,
             Title = title,
-            Message = customMessage ?? $"A las {DateTime.Now:hh:mm tt}"
+            Message = customMessage ?? $"A las {DateTime.Now:hh:mm tt}",
+            AutoHide = true
         };
         toastService.Notify(message);
         return message;

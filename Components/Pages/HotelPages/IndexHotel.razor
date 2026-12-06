@@ -9,149 +9,136 @@
 
 <PageTitle>Hoteles - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-            <a href="/Admin" class="d-inline-block mb-2">
-                <i class="bi bi-arrow-left"></i> Volver al inicio
-            </a>
-            <span class="badge bg-primary-subtle text-primary d-block mb-1" style="width: fit-content;">GESTION DEL SISTEMA</span>
-            <h3 class="mb-0">Hoteles</h3>
-            <p class="text-muted mb-0">Consulta, busca y administra los hoteles registrados.</p>
+    @* ---------- Encabezado ---------- *@
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Hoteles</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                <i class="bi bi-building-fill fs-3"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0">Hoteles</h3>
+                <p class="text-muted mb-0">Consulta, busca y administra los hoteles registrados.</p>
+            </div>
         </div>
 
         <div class="d-flex gap-2">
-            <a href="/Reportes/Hoteles/Pdf" target="_blank" class="btn btn-outline-danger">
-                <i class="bi bi-file-earmark-pdf"></i> Generar reporte PDF
+            <a href="/Reportes/Hoteles/Pdf" target="_blank" class="btn btn-outline-secondary">
+                <i class="bi bi-file-earmark-pdf"></i> Reporte PDF
             </a>
-
             <a href="/Hoteles/Create" class="btn btn-primary">
                 <i class="bi bi-plus-lg"></i> Nuevo hotel
             </a>
         </div>
     </div>
 
-    <div class="card shadow-sm mb-3" style="max-width: 280px;">
-        <div class="card-body d-flex align-items-center gap-3">
-            <i class="bi bi-building-fill fs-2 text-primary"></i>
-            <div>
-                <span class="text-muted d-block">Total de hoteles</span>
-                <strong class="fs-4">@(hoteles?.Count ?? 0)</strong>
+    @* ---------- Busqueda ---------- *@
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="input-group">
+                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
+                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                    <option value="">Filtrar por...</option>
+                    <option value="hotelId">ID</option>
+                    <option value="nombre">Nombre</option>
+                    <option value="direccion">Direccion</option>
+                    <option value="destino">Destino</option>
+                </select>
+                <input type="text"
+                       class="form-control"
+                       placeholder="Escribe para buscar un hotel..."
+                       @bind="textoBusqueda"
+                       @bind:event="oninput"
+                       @onkeyup="ManejarTecla" />
+                @if (!string.IsNullOrEmpty(textoBusqueda) || !string.IsNullOrEmpty(criterioSeleccionado))
+                {
+                    <button class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar busqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                }
+                <button class="btn btn-primary" @onclick="Buscar">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
             </div>
         </div>
     </div>
 
+    @* ---------- Listado ---------- *@
     <div class="card shadow-sm">
-        <div class="card-body">
-
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <h5 class="mb-1">Listado de hoteles</h5>
-                    <p class="text-muted mb-0">Consulta la informacion de tus hoteles.</p>
-                </div>
-                <span class="badge bg-primary-subtle text-primary">
-                    <i class="bi bi-building"></i> @(hoteles?.Count ?? 0) registros
-                </span>
-            </div>
-
-            <div class="row g-2 my-2">
-                <div class="col-md-3">
-                    <label class="form-label">Filtrar por</label>
-                    <select class="form-select" @bind="criterioSeleccionado">
-                        <option value="">Elija una opcion</option>
-                        <option value="hotelId">ID</option>
-                        <option value="nombre">Nombre</option>
-                        <option value="direccion">Direccion</option>
-                        <option value="destino">Destino</option>
-                    </select>
-                </div>
-
-                <div class="col-md-9">
-                    <label class="form-label">Buscar hotel</label>
-                    <div class="input-group">
-                        <input type="text"
-                               class="form-control"
-                               placeholder="Escribe para buscar..."
-                               @bind="textoBusqueda"
-                               @bind:event="oninput"
-                               @onkeyup="ManejarTecla" />
-                        <button class="btn btn-primary" @onclick="Buscar">
-                            <i class="bi bi-search"></i> Buscar
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            @if (hoteles is null)
-            {
-                <div class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-3">Cargando hoteles...</p>
-                </div>
-            }
-            else if (hoteles.Count == 0)
-            {
-                <div class="alert alert-info text-center">
-                    <i class="bi bi-building-exclamation fs-2 d-block mb-2"></i>
-                    <h5>No se encontraron hoteles</h5>
-                    <p class="mb-0">Intenta cambiar los criterios de busqueda.</p>
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <QuickGrid Items="@hoteles.AsQueryable()"
-                               Pagination="@paginacion"
-                               Class="table table-hover align-middle">
-
-                        <PropertyColumn Property="@(h => h.HotelId)"
-                                        Title="ID"
-                                        Sortable="true" />
-
-                        <PropertyColumn Property="@(h => h.Nombre)"
-                                        Title="Nombre"
-                                        Sortable="true" />
-
-                        <PropertyColumn Property="@(h => h.Direccion)"
-                                        Title="Direccion"
-                                        Sortable="true" />
-
-                        <TemplateColumn Title="Destino">
-                            @if (context.Destino is not null)
-                            {
-                                <span>@context.Destino.Ciudad, @context.Destino.Pais</span>
-                            }
-                        </TemplateColumn>
-
-                        <PropertyColumn Property="@(h => h.Categoria)"
-                                        Title="Categoria"
-                                        Sortable="true" />
-
-                        <PropertyColumn Property="@(h => h.HabitacionesDisponibles)"
-                                        Title="Habitaciones"
-                                        Sortable="true" />
-
-                        <TemplateColumn Title="Precio/Noche">
-                            @context.PrecioPorNoche.ToString("C")
-                        </TemplateColumn>
-
-                        <TemplateColumn Title="Opciones">
-                            <a href="@($"/Hoteles/Edit/{context.HotelId}")" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-pencil-square"></i> Editar
-                            </a>
-                        </TemplateColumn>
-
-                    </QuickGrid>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <span class="text-muted small">Mostrando @hoteles.Count hoteles registrados</span>
-                    <Paginator State="@paginacion" />
-                </div>
-            }
-
+        <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
+            <h6 class="mb-0 fw-semibold">Listado de hoteles</h6>
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+                @(hoteles?.Count ?? 0) registros
+            </span>
         </div>
+
+        @if (hoteles is null)
+        {
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted mt-3 mb-0">Cargando hoteles...</p>
+            </div>
+        }
+        else if (hoteles.Count == 0)
+        {
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-building display-5 d-block mb-2"></i>
+                <h6 class="mb-1">No se encontraron hoteles</h6>
+                <p class="small mb-0">Intenta cambiar los criterios de busqueda.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <QuickGrid Items="@hoteles.AsQueryable()"
+                           Pagination="@paginacion"
+                           Class="table table-hover align-middle mb-0">
+
+                    <PropertyColumn Property="@(h => h.HotelId)" Title="ID" Sortable="true" Class="text-muted" />
+                    <PropertyColumn Property="@(h => h.Nombre)" Title="Nombre" Sortable="true" Class="fw-semibold" />
+                    <PropertyColumn Property="@(h => h.Direccion)" Title="Direccion" Sortable="true" />
+
+                    <TemplateColumn Title="Destino">
+                        @if (context.Destino is not null)
+                        {
+                            <span>@context.Destino.Ciudad, @context.Destino.Pais</span>
+                        }
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Categoria">
+                        <span class="text-nowrap">
+                            <i class="bi bi-star-fill text-secondary"></i> @context.Categoria
+                        </span>
+                    </TemplateColumn>
+
+                    <PropertyColumn Property="@(h => h.HabitacionesDisponibles)" Title="Habitaciones" Sortable="true" />
+
+                    <TemplateColumn Title="Precio/Noche">
+                        <span class="fw-semibold text-nowrap">@context.PrecioPorNoche.ToString("C")</span>
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Opciones" Align="Align.Right">
+                        <a href="@($"/Hoteles/Edit/{context.HotelId}")" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil-square"></i> Editar
+                        </a>
+                    </TemplateColumn>
+
+                </QuickGrid>
+            </div>
+
+            <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
+                <span class="text-muted small">Mostrando @hoteles.Count hoteles</span>
+                <Paginator State="@paginacion" />
+            </div>
+        }
     </div>
 </div>
 
@@ -178,6 +165,13 @@
         {
             await Buscar();
         }
+    }
+
+    private async Task Limpiar()
+    {
+        criterioSeleccionado = "";
+        textoBusqueda = "";
+        hoteles = await ObtenerLista(h => true);
     }
 
     private async Task Buscar()

@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204221007_ConfigurarPrecisionDecimales";
+    public override string LastMigrationId => "20261206144538_ValidacionesUnicas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -325,6 +325,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("AgenteId");
 
+                b.HasIndex("Codigo")
+                    .IsUnique();
+
                 b.ToTable("Agentes");
             });
 
@@ -341,8 +344,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Cedula")
                     .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("nvarchar(20)");
+                    .HasMaxLength(11)
+                    .HasColumnType("nvarchar(11)");
 
                 b.Property<string>("Email")
                     .IsRequired()
@@ -356,12 +359,21 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Telefono")
                     .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("nvarchar(20)");
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
 
                 b.HasKey("ClienteId");
 
                 b.HasIndex("ApplicationUserId");
+
+                b.HasIndex("Cedula")
+                    .IsUnique();
+
+                b.HasIndex("Email")
+                    .IsUnique();
+
+                b.HasIndex("Telefono")
+                    .IsUnique();
 
                 b.ToTable("Clientes");
             });
@@ -490,6 +502,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("HotelId");
 
                 b.HasIndex("DestinoId");
+
+                b.HasIndex("Nombre", "DestinoId")
+                    .IsUnique();
 
                 b.ToTable("Hoteles");
             });

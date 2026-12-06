@@ -48,6 +48,9 @@ public class ReservaVueloService : IServiceResult<ReservaVuelo, int>
 
     public async Task<Result> Guardar(ReservaVuelo entidad)
     {
+        if (entidad.Detalles.Count == 0)
+            return Result.Failure(new Error("SinDetalles", "Debe agregar al menos un vuelo a la reserva"));
+
         try
         {
             using var context = await _factory.CreateDbContextAsync();
@@ -248,7 +251,7 @@ public class ReservaVueloService : IServiceResult<ReservaVuelo, int>
 
             await DevolverAsientos(context, entidad.Detalles);
 
-            entidad.Estado = "Cancelada";
+            entidad.Estado = EstadoCancelada;
 
             await context.SaveChangesAsync();
 

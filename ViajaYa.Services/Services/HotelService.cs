@@ -42,6 +42,10 @@ public class HotelService : IServiceResult<Hotel, int>
 
             entidad.Destino = null;
 
+            var duplicado = await BuscarDuplicado(context, entidad);
+            if (duplicado is not null)
+                return Result.Failure(new Error("Duplicado", duplicado));
+
             if (entidad.HotelId == 0)
                 context.Hoteles.Add(entidad);
             else
@@ -49,6 +53,10 @@ public class HotelService : IServiceResult<Hotel, int>
 
             await context.SaveChangesAsync();
             return Result.Success();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            return Result.Failure(new Error("Duplicado", "Ya existe un hotel con ese nombre en ese destino."));
         }
         catch (Exception ex)
         {
@@ -72,5 +80,15 @@ public class HotelService : IServiceResult<Hotel, int>
         {
             return Result.Failure(new Error("ErrorEliminar", ex.Message));
         }
+    }
+
+    private static async Task<string?> BuscarDuplicado(ApplicationDbContext context, Hotel h)
+    {
+        if (await context.Hoteles.AnyAsync(x => x.HotelId != h.HotelId
+                                             && x.Nombre == h.Nombre
+                                             && x.DestinoId == h.DestinoId))
+            return "Ya existe un hotel con ese nombre en ese destino.";
+
+        return null;
     }
 }

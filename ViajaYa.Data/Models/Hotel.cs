@@ -31,6 +31,6 @@ public class Hotel
     public int HabitacionesDisponibles { get; set; }
 
     [Required(ErrorMessage = "El precio por noche es obligatorio")]
-    [Range(0, 100000, ErrorMessage = "El precio debe ser mayor a 0")]
+    [Range(typeof(decimal), "0.01", "100000", ErrorMessage = "El precio debe ser mayor a 0 y no superar 100000")]
     public decimal PrecioPorNoche { get; set; }
 }

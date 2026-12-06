@@ -34,8 +34,23 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .Property(x => x.PrecioPorNoche)
             .HasPrecision(18, 2);
 
+        builder.Entity<Hotel>()
+            .HasIndex(h => new { h.Nombre, h.DestinoId })
+            .IsUnique();
+
         builder.Entity<Vuelo>()
             .Property(x => x.Precio)
             .HasPrecision(18, 2);
+
+        builder.Entity<Cliente>()
+            .HasIndex(c => c.Email)
+            .IsUnique();
+
+        builder.Entity<Cliente>().HasIndex(c => c.Cedula).IsUnique();
+        builder.Entity<Cliente>().HasIndex(c => c.Telefono).IsUnique();
+
+        builder.Entity<Agente>()
+            .HasIndex(a => a.Codigo)
+            .IsUnique();
     }
 }

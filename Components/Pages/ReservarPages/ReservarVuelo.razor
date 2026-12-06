@@ -18,67 +18,157 @@
 
 <PageTitle>Reservar Vuelo - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <a href="/cliente" class="d-inline-block mb-3">
-        <i class="bi bi-arrow-left"></i> Volver
-    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Cliente" class="text-decoration-none">Mi cuenta</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Reservar vuelo</li>
+        </ol>
+    </nav>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h3><i class="bi bi-airplane-engines"></i> Reservar vuelo</h3>
-            <p class="text-muted">Elegi tu vuelo y la cantidad de asientos.</p>
-
-            @if (vuelos is null)
-            {
-                <div class="text-center py-4">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-2">Cargando vuelos disponibles...</p>
-                </div>
-            }
-            else if (vuelos.Count == 0)
-            {
-                <div class="alert alert-info">No hay vuelos con asientos disponibles por el momento.</div>
-            }
-            else
-            {
-                <EditForm Model="formulario" OnValidSubmit="@Reservar">
-                    <DataAnnotationsValidator />
-
-                    <div class="mb-3">
-                        <label class="form-label">Vuelo</label>
-                        <select class="form-select" @bind="formulario.VueloId">
-                            <option value="0">Elija un vuelo</option>
-                            @foreach (var v in vuelos)
-                            {
-                                <option value="@v.VueloId">
-                                    @v.NumeroVuelo - @v.Aerolinea?.Nombre - @v.Destino?.Ciudad (@v.FechaSalida.ToShortDateString()) - $@v.Precio (@v.AsientosDisponibles disp.)
-                                </option>
-                            }
-                        </select>
-                        <ValidationMessage For="@(() => formulario.VueloId)" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Cantidad de asientos</label>
-                        <InputNumber class="form-control" @bind-Value="formulario.CantidadAsientos" />
-                        <ValidationMessage For="@(() => formulario.CantidadAsientos)" />
-                    </div>
-
-                    @if (vueloSeleccionado is not null)
-                    {
-                        <p class="text-muted">
-                            Precio total estimado: <strong>$@(vueloSeleccionado.Precio * formulario.CantidadAsientos)</strong>
-                        </p>
-                    }
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-check-circle"></i> Confirmar reserva
-                    </button>
-                </EditForm>
-            }
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+            <i class="bi bi-airplane-engines-fill fs-3"></i>
+        </div>
+        <div>
+            <h3 class="fw-bold mb-0">Reservar vuelo</h3>
+            <p class="text-muted mb-0">Elige tu vuelo y la cantidad de asientos.</p>
         </div>
     </div>
+
+    @if (vuelos is null)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="text-muted mt-3 mb-0">Cargando vuelos disponibles...</p>
+            </div>
+        </div>
+    }
+    else if (vuelos.Count == 0)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-airplane display-5 d-block mb-2"></i>
+                <h6 class="mb-1">No hay vuelos disponibles</h6>
+                <p class="small mb-3">No hay vuelos con asientos disponibles por el momento.</p>
+                <a href="/Cliente" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="formulario" OnValidSubmit="@Reservar">
+            <DataAnnotationsValidator />
+
+            <div class="row g-3">
+
+                @* ---------- Formulario ---------- *@
+                <div class="col-12 col-lg-7">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-body py-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-ticket-perforated"></i> Datos de la reserva</h6>
+                        </div>
+                        <div class="card-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Vuelo</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-airplane"></i></span>
+                                    <select class="form-select" @bind="formulario.VueloId">
+                                        <option value="0">Elija un vuelo</option>
+                                        @foreach (var v in vuelos)
+                                        {
+                                            <option value="@v.VueloId">
+                                                @v.NumeroVuelo - @v.Aerolinea?.Nombre - @v.Destino?.Ciudad (@v.FechaSalida.ToShortDateString())
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <ValidationMessage For="@(() => formulario.VueloId)" class="text-danger small" />
+                            </div>
+
+                            <div class="mb-0">
+                                <label class="form-label">Cantidad de asientos</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-people"></i></span>
+                                    <InputNumber class="form-control" @bind-Value="formulario.CantidadAsientos" />
+                                </div>
+                                <ValidationMessage For="@(() => formulario.CantidadAsientos)" class="text-danger small" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                @* ---------- Resumen ---------- *@
+                <div class="col-12 col-lg-5">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-body py-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-receipt"></i> Resumen</h6>
+                        </div>
+
+                        @if (vueloSeleccionado is null)
+                        {
+                            <div class="card-body text-center text-muted py-5">
+                                <i class="bi bi-airplane display-6 d-block mb-2"></i>
+                                <p class="small mb-0">Selecciona un vuelo para ver el detalle y el total estimado.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Vuelo</span>
+                                    <span class="fw-semibold">@vueloSeleccionado.NumeroVuelo</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Aerolinea</span>
+                                    <span>@vueloSeleccionado.Aerolinea?.Nombre</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Destino</span>
+                                    <span>@vueloSeleccionado.Destino?.Ciudad</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Salida</span>
+                                    <span>@vueloSeleccionado.FechaSalida.ToShortDateString()</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Precio por asiento</span>
+                                    <span>@vueloSeleccionado.Precio.ToString("C")</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Asientos disponibles</span>
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">@vueloSeleccionado.AsientosDisponibles</span>
+                                </li>
+                            </ul>
+                        }
+
+                        <div class="card-footer bg-body py-3">
+                            <span class="text-muted">Total estimado</span>
+                            <div class="h4 fw-bold mb-0">
+                                @((vueloSeleccionado?.Precio * formulario.CantidadAsientos ?? 0).ToString("C"))
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a href="/Cliente" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Confirmar reserva
+                </button>
+            </div>
+        </EditForm>
+    }
 
 </div>
 

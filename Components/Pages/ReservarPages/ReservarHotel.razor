@@ -18,73 +18,162 @@
 
 <PageTitle>Reservar Hotel - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <a href="/cliente" class="d-inline-block mb-3">
-        <i class="bi bi-arrow-left"></i> Volver
-    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Cliente" class="text-decoration-none">Mi cuenta</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Reservar hospedaje</li>
+        </ol>
+    </nav>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h3><i class="bi bi-building"></i> Reservar hospedaje</h3>
-            <p class="text-muted">Elegi el hotel, las habitaciones y las noches.</p>
-
-            @if (hoteles is null)
-            {
-                <div class="text-center py-4">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-2">Cargando hoteles disponibles...</p>
-                </div>
-            }
-            else if (hoteles.Count == 0)
-            {
-                <div class="alert alert-info">No hay hoteles con habitaciones disponibles por el momento.</div>
-            }
-            else
-            {
-                <EditForm Model="formulario" OnValidSubmit="@Reservar">
-                    <DataAnnotationsValidator />
-
-                    <div class="mb-3">
-                        <label class="form-label">Hotel</label>
-                        <select class="form-select" @bind="formulario.HotelId">
-                            <option value="0">Elija un hotel</option>
-                            @foreach (var h in hoteles)
-                            {
-                                <option value="@h.HotelId">
-                                    @h.Nombre - @h.Destino?.Ciudad - $@h.PrecioPorNoche/noche (@h.HabitacionesDisponibles disp.)
-                                </option>
-                            }
-                        </select>
-                        <ValidationMessage For="@(() => formulario.HotelId)" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Cantidad de habitaciones</label>
-                        <InputNumber class="form-control" @bind-Value="formulario.CantidadHabitaciones" />
-                        <ValidationMessage For="@(() => formulario.CantidadHabitaciones)" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Cantidad de noches</label>
-                        <InputNumber class="form-control" @bind-Value="formulario.CantidadNoches" />
-                        <ValidationMessage For="@(() => formulario.CantidadNoches)" />
-                    </div>
-
-                    @if (hotelSeleccionado is not null)
-                    {
-                        <p class="text-muted">
-                            Precio total estimado: <strong>$@(hotelSeleccionado.PrecioPorNoche * formulario.CantidadHabitaciones * formulario.CantidadNoches)</strong>
-                        </p>
-                    }
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-check-circle"></i> Confirmar reserva
-                    </button>
-                </EditForm>
-            }
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+            <i class="bi bi-building-fill fs-3"></i>
+        </div>
+        <div>
+            <h3 class="fw-bold mb-0">Reservar hospedaje</h3>
+            <p class="text-muted mb-0">Elige el hotel, las habitaciones y las noches.</p>
         </div>
     </div>
+
+    @if (hoteles is null)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="text-muted mt-3 mb-0">Cargando hoteles disponibles...</p>
+            </div>
+        </div>
+    }
+    else if (hoteles.Count == 0)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-building display-5 d-block mb-2"></i>
+                <h6 class="mb-1">No hay hoteles disponibles</h6>
+                <p class="small mb-3">No hay hoteles con habitaciones disponibles por el momento.</p>
+                <a href="/Cliente" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="formulario" OnValidSubmit="@Reservar">
+            <DataAnnotationsValidator />
+
+            <div class="row g-3">
+
+                @* ---------- Formulario ---------- *@
+                <div class="col-12 col-lg-7">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-body py-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-calendar-check"></i> Datos de la reserva</h6>
+                        </div>
+                        <div class="card-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Hotel</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                    <select class="form-select" @bind="formulario.HotelId">
+                                        <option value="0">Elija un hotel</option>
+                                        @foreach (var h in hoteles)
+                                        {
+                                            <option value="@h.HotelId">@h.Nombre - @h.Destino?.Ciudad</option>
+                                        }
+                                    </select>
+                                </div>
+                                <ValidationMessage For="@(() => formulario.HotelId)" class="text-danger small" />
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label">Cantidad de habitaciones</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-door-open"></i></span>
+                                        <InputNumber class="form-control" @bind-Value="formulario.CantidadHabitaciones" />
+                                    </div>
+                                    <ValidationMessage For="@(() => formulario.CantidadHabitaciones)" class="text-danger small" />
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label">Cantidad de noches</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-moon-stars"></i></span>
+                                        <InputNumber class="form-control" @bind-Value="formulario.CantidadNoches" />
+                                    </div>
+                                    <ValidationMessage For="@(() => formulario.CantidadNoches)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                @* ---------- Resumen ---------- *@
+                <div class="col-12 col-lg-5">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-body py-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-receipt"></i> Resumen</h6>
+                        </div>
+
+                        @if (hotelSeleccionado is null)
+                        {
+                            <div class="card-body text-center text-muted py-5">
+                                <i class="bi bi-building display-6 d-block mb-2"></i>
+                                <p class="small mb-0">Selecciona un hotel para ver el detalle y el total estimado.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Hotel</span>
+                                    <span class="fw-semibold">@hotelSeleccionado.Nombre</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Destino</span>
+                                    <span>@hotelSeleccionado.Destino?.Ciudad</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Precio por noche</span>
+                                    <span>@hotelSeleccionado.PrecioPorNoche.ToString("C")</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Habitaciones x noches</span>
+                                    <span>@formulario.CantidadHabitaciones x @formulario.CantidadNoches</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Habitaciones disponibles</span>
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">@hotelSeleccionado.HabitacionesDisponibles</span>
+                                </li>
+                            </ul>
+                        }
+
+                        <div class="card-footer bg-body py-3">
+                            <span class="text-muted">Total estimado</span>
+                            <div class="h4 fw-bold mb-0">
+                                @((hotelSeleccionado?.PrecioPorNoche * formulario.CantidadHabitaciones * formulario.CantidadNoches ?? 0).ToString("C"))
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a href="/Cliente" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Confirmar reserva
+                </button>
+            </div>
+        </EditForm>
+    }
 
 </div>
 
