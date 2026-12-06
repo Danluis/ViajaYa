@@ -11,83 +11,90 @@
 
 <PageTitle>Nuevo Destino - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <a href="/Destinos/Index" class="d-inline-block mb-3">
-        <i class="bi bi-arrow-left"></i> Volver a destinos
-    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="/Destinos/Index" class="text-decoration-none">Destinos</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Nuevo</li>
+        </ol>
+    </nav>
 
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
-            <i class="bi bi-geo-alt-fill"></i>
-        </div>
-        <div>
-            <h3 class="mb-0">Registrar nuevo destino</h3>
-            <p class="text-muted mb-0">Completa los datos para agregar un destino al sistema.</p>
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                    <i class="bi bi-geo-alt-fill fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Registrar nuevo destino</h3>
+                    <p class="text-muted mb-0">Completa los datos para agregar un destino al sistema.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <EditForm Model="destino" OnValidSubmit="@Guardar">
+                    <DataAnnotationsValidator />
+
+                    <div class="card-header bg-body py-3">
+                        <h6 class="mb-0 fw-semibold"><i class="bi bi-geo-alt"></i> Informacion del destino</h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Ciudad</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                    <InputText class="form-control"
+                                               placeholder="Ingrese la ciudad"
+                                               autocomplete="off"
+                                               @bind-Value="destino.Ciudad" />
+                                </div>
+                                <ValidationMessage For="@(() => destino.Ciudad)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Pais</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-globe"></i></span>
+                                    <InputText class="form-control"
+                                               placeholder="Ingrese el pais"
+                                               autocomplete="off"
+                                               @bind-Value="destino.Pais" />
+                                </div>
+                                <ValidationMessage For="@(() => destino.Pais)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Descripcion</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-chat-left-text"></i></span>
+                                    <InputTextArea class="form-control"
+                                                   rows="4"
+                                                   placeholder="Ingrese una descripcion del destino"
+                                                   @bind-Value="destino.Descripcion" />
+                                </div>
+                                <ValidationMessage For="@(() => destino.Descripcion)" class="text-danger small" />
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-body d-flex justify-content-end gap-2 py-3">
+                        <a href="/Destinos/Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-floppy"></i> Guardar destino
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+
         </div>
     </div>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <EditForm Model="destino" OnValidSubmit="@Guardar">
-                <DataAnnotationsValidator />
-
-                <h5><i class="bi bi-geo-alt"></i> Informacion del destino</h5>
-                <p class="text-muted">Introduce la ciudad, el pais y una descripcion del destino.</p>
-                <hr />
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label class="form-label">Ciudad</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-building"></i></span>
-                            <InputText class="form-control"
-                                       placeholder="Ingrese la ciudad"
-                                       @bind-Value="destino.Ciudad" />
-                        </div>
-                        <ValidationMessage For="@(() => destino.Ciudad)" class="text-danger" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Pais</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-globe"></i></span>
-                            <InputText class="form-control"
-                                       placeholder="Ingrese el pais"
-                                       @bind-Value="destino.Pais" />
-                        </div>
-                        <ValidationMessage For="@(() => destino.Pais)" class="text-danger" />
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label">Descripcion</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-chat-left-text"></i></span>
-                            <InputTextArea class="form-control"
-                                           placeholder="Ingrese una descripcion del destino"
-                                           @bind-Value="destino.Descripcion" />
-                        </div>
-                        <ValidationMessage For="@(() => destino.Descripcion)" class="text-danger" />
-                    </div>
-
-                </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a href="/Destinos/Index" class="btn btn-outline-secondary">
-                        <i class="bi bi-x-lg"></i> Cancelar
-                    </a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-lg"></i> Guardar destino
-                    </button>
-                </div>
-
-            </EditForm>
-
-        </div>
-    </div>
-
 </div>
 
 @code {

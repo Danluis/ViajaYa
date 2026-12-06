@@ -13,138 +13,106 @@
 
 <PageTitle>Nuevo Cliente - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <a href="/Clientes/Index" class="d-inline-block mb-3">
-        <i class="bi bi-arrow-left"></i> Volver a clientes
-    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="/Clientes/Index" class="text-decoration-none">Clientes</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Nuevo</li>
+        </ol>
+    </nav>
 
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center"
-             style="width: 56px; height: 56px; font-size: 1.5rem;">
-            <i class="bi bi-person-plus-fill"></i>
-        </div>
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
 
-        <div>
-            <span class="badge bg-primary-subtle text-primary mb-1">
-                GESTION DE CLIENTES
-            </span>
-            <h3 class="mb-0">Registrar nuevo cliente</h3>
-            <p class="text-muted mb-0">
-                Completa los datos para agregar un cliente al sistema.
-            </p>
-        </div>
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <EditForm Model="cliente"
-                      OnValidSubmit="@Guardar"
-                      FormName="CrearCliente">
-
-                <DataAnnotationsValidator />
-
-                <h5>
-                    <i class="bi bi-person-vcard"></i> Informacion personal
-                </h5>
-
-                <p class="text-muted">
-                    Ingresa los datos personales y de contacto.
-                </p>
-
-                <hr />
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label class="form-label">Cedula</label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-card-text"></i>
-                            </span>
-
-                            <InputText class="form-control"
-                                       placeholder="Ingrese la cedula"
-                                       @bind-Value="cliente.Cedula" />
-                        </div>
-
-                        <ValidationMessage For="@(() => cliente.Cedula)"
-                                           class="text-danger" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Nombre completo</label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-person"></i>
-                            </span>
-
-                            <InputText class="form-control"
-                                       placeholder="Ingrese el nombre"
-                                       @bind-Value="cliente.Nombre" />
-                        </div>
-
-                        <ValidationMessage For="@(() => cliente.Nombre)"
-                                           class="text-danger" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Telefono</label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-telephone"></i>
-                            </span>
-
-                            <InputText class="form-control"
-                                       placeholder="Ingrese el telefono"
-                                       @bind-Value="cliente.Telefono" />
-                        </div>
-
-                        <ValidationMessage For="@(() => cliente.Telefono)"
-                                           class="text-danger" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Correo electronico</label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-envelope"></i>
-                            </span>
-
-                            <InputText class="form-control"
-                                       placeholder="Ingrese el correo"
-                                       @bind-Value="cliente.Email" />
-                        </div>
-
-                        <ValidationMessage For="@(() => cliente.Email)"
-                                           class="text-danger" />
-                    </div>
-
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                    <i class="bi bi-person-plus-fill fs-3"></i>
                 </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-
-                    <a href="/Clientes/Index"
-                       class="btn btn-outline-secondary">
-                        <i class="bi bi-x-circle"></i> Cancelar
-                    </a>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-floppy"></i> Guardar cliente
-                    </button>
-
+                <div>
+                    <h3 class="fw-bold mb-0">Registrar nuevo cliente</h3>
+                    <p class="text-muted mb-0">Completa los datos para agregar un cliente al sistema.</p>
                 </div>
+            </div>
 
-            </EditForm>
+            <div class="card shadow-sm">
+                <EditForm Model="cliente" OnValidSubmit="@Guardar" FormName="CrearCliente">
+                    <DataAnnotationsValidator />
+
+                    <div class="card-header bg-body py-3">
+                        <h6 class="mb-0 fw-semibold"><i class="bi bi-person-vcard"></i> Informacion personal</h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Cedula</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                                    <InputText class="form-control"
+                                               placeholder="Ej. 40212345678"
+                                               maxlength="11" inputmode="numeric" autocomplete="off"
+                                               @bind-Value="cliente.Cedula" />
+                                </div>
+                                <div class="form-text">11 digitos, sin guiones ni espacios.</div>
+                                <ValidationMessage For="@(() => cliente.Cedula)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre completo</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <InputText class="form-control"
+                                               placeholder="Ingrese el nombre"
+                                               autocomplete="off"
+                                               @bind-Value="cliente.Nombre" />
+                                </div>
+                                <ValidationMessage For="@(() => cliente.Nombre)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Telefono</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                    <InputText class="form-control"
+                                               placeholder="Ej. 8091234567"
+                                               maxlength="10" inputmode="numeric" autocomplete="off"
+                                               @bind-Value="cliente.Telefono" />
+                                </div>
+                                <div class="form-text">10 digitos, sin guiones ni parentesis.</div>
+                                <ValidationMessage For="@(() => cliente.Telefono)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Correo electronico</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <InputText class="form-control"
+                                               type="email"
+                                               placeholder="correo@ejemplo.com"
+                                               autocomplete="off"
+                                               @bind-Value="cliente.Email" />
+                                </div>
+                                <div class="form-text">Debe ser unico en el sistema.</div>
+                                <ValidationMessage For="@(() => cliente.Email)" class="text-danger small" />
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-body d-flex justify-content-end gap-2 py-3">
+                        <a href="/Clientes/Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-floppy"></i> Guardar cliente
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
 
         </div>
     </div>
-
 </div>
 
 @code {

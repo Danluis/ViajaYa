@@ -9,76 +9,63 @@
 
 <PageTitle>Reservas de hotel - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-            <a href="/Admin" class="d-inline-block mb-2">
-                <i class="bi bi-arrow-left"></i> Volver al inicio
-            </a>
-            <span class="badge bg-primary-subtle text-primary d-block mb-1" style="width: fit-content;">GESTION DEL SISTEMA</span>
-            <h3 class="mb-0">Reservas de hoteles</h3>
-            <p class="text-muted mb-0">Consulta, busca y administra las reservas de hoteles registradas.</p>
+    @* ---------- Encabezado ---------- *@
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Reservas de hoteles</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                <i class="bi bi-house-check-fill fs-3"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0">Reservas de hoteles</h3>
+                <p class="text-muted mb-0">Consulta, busca y administra las reservas de hoteles registradas.</p>
+            </div>
         </div>
 
         <div class="d-flex gap-2">
-            <a href="/Reportes/ReservaHoteles/Pdf" target="_blank" class="btn btn-outline-danger">
-                <i class="bi bi-file-earmark-pdf"></i> Generar reporte PDF
+            <a href="/Reportes/ReservaHoteles/Pdf" target="_blank" class="btn btn-outline-secondary">
+                <i class="bi bi-file-earmark-pdf"></i> Reporte PDF
             </a>
-
             <a href="/ReservaHoteles/Create" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Nueva reserva
+                <i class="bi bi-plus-lg"></i> Nueva reserva
             </a>
         </div>
     </div>
 
-    <div class="card shadow-sm mb-3" style="max-width: 280px;">
-        <div class="card-body d-flex align-items-center gap-3">
-            <i class="bi bi-building-check fs-2 text-primary"></i>
-            <div>
-                <span class="text-muted d-block">Total de reservas</span>
-                <h3 class="mb-0">@(reservas?.Count ?? 0)</h3>
-            </div>
-        </div>
-    </div>
-
+    @* ---------- Busqueda y filtros ---------- *@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
+            <div class="input-group mb-3">
+                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
+                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                    <option value="">Filtrar por...</option>
+                    <option value="reservaId">ID de reserva</option>
+                    <option value="cliente">Cliente</option>
+                    <option value="agente">Agente</option>
+                    <option value="estado">Estado</option>
+                </select>
+                <input type="text"
+                       class="form-control"
+                       placeholder="Escribe el dato que deseas buscar..."
+                       @bind="textoBusqueda"
+                       @bind:event="oninput"
+                       @onkeyup="ManejarTecla" />
+                <button type="button" class="btn btn-primary" @onclick="Buscar">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </div>
 
-            <h5><i class="bi bi-funnel"></i> Busqueda y filtros</h5>
-            <p class="text-muted">Utiliza los filtros para encontrar una reserva.</p>
-
-            <div class="row g-3">
-
-                <div class="col-12 col-md-4">
-                    <label class="form-label">Filtrar por</label>
-                    <select class="form-select" @bind="criterioSeleccionado">
-                        <option value="">Elija una opcion</option>
-                        <option value="reservaId">ID de reserva</option>
-                        <option value="cliente">Cliente</option>
-                        <option value="agente">Agente</option>
-                        <option value="estado">Estado</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-8">
-                    <label class="form-label">Buscar reserva</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-search"></i></span>
-                        <input type="text"
-                               class="form-control"
-                               placeholder="Escribe el dato que deseas buscar..."
-                               @bind="textoBusqueda"
-                               @bind:event="oninput"
-                               @onkeyup="ManejarTecla" />
-                        <button type="button" class="btn btn-primary" @onclick="Buscar">
-                            <i class="bi bi-search"></i> Buscar
-                        </button>
-                    </div>
-                </div>
-
+            <div class="row g-2 align-items-end">
                 <div class="col-12 col-md-5">
-                    <label class="form-label">Fecha desde</label>
+                    <label class="form-label small text-muted mb-1">Fecha desde</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                         <input type="date" class="form-control" @bind="fechaDesde" />
@@ -86,111 +73,99 @@
                 </div>
 
                 <div class="col-12 col-md-5">
-                    <label class="form-label">Fecha hasta</label>
+                    <label class="form-label small text-muted mb-1">Fecha hasta</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-calendar-check"></i></span>
                         <input type="date" class="form-control" @bind="fechaHasta" />
                     </div>
                 </div>
 
-                <div class="col-12 col-md-2 d-flex align-items-end">
-                    <div class="d-flex gap-2 w-100">
-                        <button type="button" class="btn btn-outline-primary" title="Aplicar filtros" @onclick="Buscar">
-                            <i class="bi bi-filter"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary" title="Limpiar filtros" @onclick="Limpiar">
-                            <i class="bi bi-eraser"></i>
-                        </button>
-                    </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="button" class="btn btn-outline-primary flex-fill" title="Aplicar filtros" @onclick="Buscar">
+                        <i class="bi bi-filter"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary flex-fill" title="Limpiar filtros" @onclick="Limpiar">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
-
             </div>
         </div>
     </div>
 
+    @* ---------- Listado ---------- *@
     <div class="card shadow-sm">
-        <div class="card-body">
+        <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
+            <h6 class="mb-0 fw-semibold">Listado de reservas</h6>
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+                @(reservas?.Count ?? 0) registros
+            </span>
+        </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <h5 class="mb-1">Listado de reservas</h5>
-                    <p class="text-muted mb-0">Consulta la informacion de las reservas registradas.</p>
+        @if (reservas is null)
+        {
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
                 </div>
-                <span class="badge bg-primary-subtle text-primary">@(reservas?.Count ?? 0) registros</span>
+                <p class="text-muted mt-3 mb-0">Cargando reservas...</p>
+            </div>
+        }
+        else if (reservas.Count == 0)
+        {
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-journal-x display-5 d-block mb-2"></i>
+                <h6 class="mb-1">No hay reservas disponibles</h6>
+                <p class="small mb-3">No se encontraron reservas con los criterios seleccionados.</p>
+                <button class="btn btn-outline-secondary btn-sm" @onclick="Limpiar">
+                    <i class="bi bi-arrow-counterclockwise"></i> Limpiar filtros
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <QuickGrid Items="@reservas.AsQueryable()"
+                           Pagination="@paginacion"
+                           Class="table table-hover align-middle mb-0">
+
+                    <PropertyColumn Property="@(r => r.ReservaHotelId)" Title="ID" Sortable="true" Class="text-muted" />
+
+                    <TemplateColumn Title="Cliente">
+                        <span class="fw-semibold">@context.Cliente?.Nombre</span>
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Agente">
+                        @context.Agente?.Nombre
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Fecha">
+                        <span class="text-nowrap">@context.FechaReserva.ToString("dd/MM/yyyy")</span>
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<ReservaHotel>.ByAscending(r => r.Estado))">
+                        <span class="@($"badge rounded-pill {ClaseEstado(context.Estado)}")">@context.Estado</span>
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Total">
+                        <span class="fw-semibold text-nowrap">
+                            @context.Detalles.Sum(d => d.CantidadHabitaciones * d.CantidadNoches * d.PrecioUnitario).ToString("C")
+                        </span>
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Opciones" Align="Align.Right">
+                        <a href="@($"/ReservaHoteles/Edit/{context.ReservaHotelId}")" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil-square"></i> Editar
+                        </a>
+                    </TemplateColumn>
+
+                </QuickGrid>
             </div>
 
-            @if (reservas is null)
-            {
-                <div class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Cargando...</span>
-                    </div>
-                    <p class="mt-3">Cargando reservas...</p>
-                </div>
-            }
-            else if (reservas.Count == 0)
-            {
-                <div class="alert alert-info text-center">
-                    <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
-                    <h5>No hay reservas disponibles</h5>
-                    <p>No se encontraron reservas con los criterios seleccionados.</p>
-                    <button class="btn btn-outline-secondary" @onclick="Limpiar">
-                        <i class="bi bi-arrow-counterclockwise"></i> Limpiar filtros
-                    </button>
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <QuickGrid Items="@reservas.AsQueryable()"
-                               Pagination="@paginacion"
-                               Class="table table-hover align-middle">
-
-                        <PropertyColumn Property="@(r => r.ReservaHotelId)"
-                                        Title="ID"
-                                        Sortable="true" />
-
-                        <TemplateColumn Title="Cliente">
-                            <span class="fw-semibold">@context.Cliente?.Nombre</span>
-                        </TemplateColumn>
-
-                        <TemplateColumn Title="Agente">
-                            @context.Agente?.Nombre
-                        </TemplateColumn>
-
-                        <TemplateColumn Title="Fecha">
-                            <span class="text-nowrap">
-                                <i class="bi bi-calendar-event text-primary"></i>
-                                @context.FechaReserva.ToString("dd/MM/yyyy")
-                            </span>
-                        </TemplateColumn>
-
-                        <PropertyColumn Property="@(r => r.Estado)"
-                                        Title="Estado"
-                                        Sortable="true" />
-
-                        <TemplateColumn Title="Total">
-                            <span class="fw-semibold text-success text-nowrap">
-                                @context.Detalles.Sum(d => d.CantidadHabitaciones * d.CantidadNoches * d.PrecioUnitario).ToString("C")
-                            </span>
-                        </TemplateColumn>
-
-                        <TemplateColumn Title="Opciones">
-                            <a href="@($"/ReservaHoteles/Edit/{context.ReservaHotelId}")" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-pencil-square"></i> Editar
-                            </a>
-                        </TemplateColumn>
-
-                    </QuickGrid>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <span class="text-muted small">Cantidad de reservas: @reservas.Count</span>
-                    <Paginator State="@paginacion" />
-                </div>
-            }
-
-        </div>
+            <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
+                <span class="text-muted small">Cantidad de reservas: @reservas.Count</span>
+                <Paginator State="@paginacion" />
+            </div>
+        }
     </div>
 
 </div>
@@ -202,6 +177,11 @@
     private DateTime? fechaDesde;
     private DateTime? fechaHasta;
     private PaginationState paginacion = new PaginationState { ItemsPerPage = 5 };
+
+    private static string ClaseEstado(string? estado) =>
+        string.Equals(estado?.Trim(), "Cancelada", StringComparison.OrdinalIgnoreCase)
+            ? "bg-secondary-subtle text-secondary-emphasis"
+            : "bg-primary-subtle text-primary-emphasis";
 
     private async Task<List<ReservaHotel>> ObtenerLista(System.Linq.Expressions.Expression<Func<ReservaHotel, bool>> criterio)
     {

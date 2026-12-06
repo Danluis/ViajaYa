@@ -4,46 +4,67 @@
 
 <PageTitle>Mi cuenta - ViajaYa</PageTitle>
 
-<div class="container py-4">
-    <div class="card shadow-sm mb-3">
-        <div class="card-body">
-            <h2><i class="bi bi-person-check"></i> Bienvenido</h2>
-            <p class="text-muted">Desde aqui podes reservar vuelos y hospedajes, y revisar tus reservas.</p>
+<div class="container-xl py-4">
+
+    @* ---------- Encabezado ---------- *@
+    <div class="card border-0 bg-body-tertiary mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                    <i class="bi bi-person-check-fill fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Bienvenido a ViajaYa</h3>
+                    <p class="text-muted mb-0">Desde aqui puedes reservar vuelos y hospedajes, y revisar tus reservas.</p>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="row g-3">
-        <div class="col-md-6">
-            <a href="/Reservar/Vuelo" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-airplane-engines fs-1"></i>
-                    <h5 class="mt-2">Reservar vuelo</h5>
+    @foreach (var grupo in grupos)
+    {
+        <h6 class="text-uppercase text-muted fw-semibold small mb-3">@grupo.Titulo</h6>
+
+        <div class="row g-3 mb-4">
+            @foreach (var opcion in grupo.Opciones)
+            {
+                <div class="col-12 col-md-6">
+                    <div class="card shadow-sm h-100 position-relative">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                                <i class="bi @opcion.Icono fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">
+                                    <a href="@opcion.Url" class="stretched-link text-decoration-none text-body">@opcion.Titulo</a>
+                                </h5>
+                                <p class="text-muted small mb-0">@opcion.Descripcion</p>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </div>
+                    </div>
                 </div>
-            </a>
+            }
         </div>
-        <div class="col-md-6">
-            <a href="/Reservar/Hotel" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-building fs-1"></i>
-                    <h5 class="mt-2">Reservar hospedaje</h5>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6">
-            <a href="/MisReservas/Vuelos" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-list-check fs-1"></i>
-                    <h5 class="mt-2">Mis vuelos</h5>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6">
-            <a href="/MisReservas/Hoteles" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-list-check fs-1"></i>
-                    <h5 class="mt-2">Mis hospedajes</h5>
-                </div>
-            </a>
-        </div>
-    </div>
+    }
+
 </div>
+
+@code {
+    private record Opcion(string Titulo, string Descripcion, string Icono, string Url);
+    private record Grupo(string Titulo, List<Opcion> Opciones);
+
+    private readonly List<Grupo> grupos = new()
+    {
+        new Grupo("Reservar", new List<Opcion>
+        {
+            new("Reservar vuelo", "Busca vuelos disponibles y haz tu reserva.", "bi-airplane-engines-fill", "/Reservar/Vuelo"),
+            new("Reservar hospedaje", "Elige un hotel y reserva tus noches.", "bi-building-fill", "/Reservar/Hotel")
+        }),
+        new Grupo("Mis reservas", new List<Opcion>
+        {
+            new("Mis vuelos", "Consulta y administra tus reservas de vuelo.", "bi-list-check", "/MisReservas/Vuelos"),
+            new("Mis hospedajes", "Consulta y administra tus reservas de hotel.", "bi-journal-check", "/MisReservas/Hoteles")
+        })
+    };
+}

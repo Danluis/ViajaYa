@@ -10,7 +10,8 @@ public class Cliente
     public int ClienteId { get; set; }
 
     [Required(ErrorMessage = "La cedula es obligatoria")]
-    [StringLength(20)]
+    [RegularExpression(@"^\d{11}$", ErrorMessage = "La cedula debe tener exactamente 11 digitos, sin guiones ni espacios")]
+    [StringLength(11)]
     public string Cedula { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El nombre es obligatorio")]
@@ -18,7 +19,8 @@ public class Cliente
     public string Nombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El telefono es obligatorio")]
-    [StringLength(20)]
+    [RegularExpression(@"^\d{10}$", ErrorMessage = "El telefono debe tener 10 digitos, sin guiones, espacios ni parentesis")]
+    [StringLength(10)]
     public string Telefono { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El email es obligatorio")]

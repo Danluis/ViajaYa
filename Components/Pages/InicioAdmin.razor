@@ -2,112 +2,150 @@
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador")]
 @using Microsoft.AspNetCore.Authorization
+@using ViajaYa.Services
+@inject ClienteService ClienteService
+@inject HotelService HotelService
+@inject ReservaVueloService ReservaVueloService
+@inject ReservaHotelService ReservaHotelService
 
 <PageTitle>Inicio - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <div class="d-flex justify-content-between align-items-center bg-primary bg-gradient text-white rounded-3 p-4 mb-4">
-        <div>
-            <span class="badge bg-light text-primary mb-2">PANEL PRINCIPAL</span>
-            <h1 class="h2">Bienvenido a ViajaYa</h1>
-            <p class="mb-0">Administra tus viajes, clientes, reservas y servicios desde un solo lugar.</p>
+    @* ---------- Encabezado ---------- *@
+    <div class="bg-body-tertiary border rounded-4 p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis mb-3">
+                    <i class="bi bi-speedometer2"></i> PANEL PRINCIPAL
+                </span>
+                <h1 class="display-6 fw-bold mb-2">
+                    Bienvenido,<AuthorizeView> <Authorized>@context.User.Identity?.Name</Authorized></AuthorizeView>
+                </h1>
+                <p class="text-muted mb-4">
+                    Administra tus viajes, clientes, reservas y servicios desde un solo lugar.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/Clientes/Create" class="btn btn-primary">
+                        <i class="bi bi-person-plus-fill"></i> Nuevo cliente
+                    </a>
+                    <a href="/Reportes/Clientes/Pdf" target="_blank" class="btn btn-outline-secondary">
+                        <i class="bi bi-file-earmark-pdf"></i> Reporte de clientes
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <i class="bi bi-airplane-engines-fill display-1 text-primary opacity-25"></i>
+            </div>
         </div>
-        <i class="bi bi-airplane-engines-fill" style="font-size: 3rem;"></i>
     </div>
 
-    <h4>Gestion del sistema</h4>
-    <p class="text-muted">Selecciona el modulo al que deseas acceder.</p>
-
-    <div class="row g-3">
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/Clientes/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-people-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Clientes</h5>
-                    <p class="text-muted small">Administra la informacion de los clientes.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
+    @* ---------- Resumen ---------- *@
+    <div class="row g-3 mb-5">
+        @foreach (var r in resumen)
+        {
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <i class="@($"bi {r.Icono} fs-3 text-primary")"></i>
+                        <div>
+                            <div class="h4 fw-bold mb-0">
+                                @if (r.Total is null)
+                                {
+                                    <span class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+                                }
+                                else
+                                {
+                                    @r.Total
+                                }
+                            </div>
+                            <div class="text-muted small">@r.Titulo</div>
+                        </div>
+                    </div>
                 </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/Agentes/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-person-badge-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Agentes</h5>
-                    <p class="text-muted small">Gestiona los agentes de viajes.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/Aerolineas/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-airplane-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Aerolineas</h5>
-                    <p class="text-muted small">Administra las aerolineas disponibles.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/Destinos/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-geo-alt-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Destinos</h5>
-                    <p class="text-muted small">Gestiona los destinos de viaje.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/Vuelos/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-ticket-perforated-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Vuelos</h5>
-                    <p class="text-muted small">Consulta y administra los vuelos.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/Hoteles/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-building fs-2 text-primary"></i>
-                    <h5 class="mt-2">Hoteles</h5>
-                    <p class="text-muted small">Administra los hoteles disponibles.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/ReservaVuelos/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-calendar-check-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Reservas de vuelos</h5>
-                    <p class="text-muted small">Consulta y gestiona las reservas de vuelos.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4 col-sm-6">
-            <a href="/ReservaHoteles/Index" class="card shadow-sm text-decoration-none text-dark h-100">
-                <div class="card-body">
-                    <i class="bi bi-house-check-fill fs-2 text-primary"></i>
-                    <h5 class="mt-2">Reservas de hoteles</h5>
-                    <p class="text-muted small">Administra las reservas de alojamiento.</p>
-                    <span class="text-primary">Acceder <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-        </div>
-
+            </div>
+        }
     </div>
+
+    @* ---------- Modulos por area ---------- *@
+    @foreach (var seccion in secciones)
+    {
+        <div class="d-flex align-items-center mb-3">
+            <h5 class="mb-0 fw-semibold">@seccion.Titulo</h5>
+            <hr class="flex-grow-1 ms-3 opacity-25" />
+        </div>
+
+        <div class="row g-3 mb-5">
+            @foreach (var m in seccion.Modulos)
+            {
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis flex-shrink-0 p-3">
+                                <i class="@($"bi {m.Icono} fs-3")"></i>
+                            </div>
+                            <div>
+                                <h6 class="card-title fw-semibold mb-1">@m.Titulo</h6>
+                                <p class="card-text text-muted small mb-2">@m.Descripcion</p>
+                                <a href="@m.Url" class="stretched-link small fw-semibold text-decoration-none">
+                                    Acceder <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </div>
+
+@code {
+    private record Modulo(string Titulo, string Descripcion, string Url, string Icono);
+    private record Seccion(string Titulo, List<Modulo> Modulos);
+    private class Resumen(string titulo, string icono)
+    {
+        public string Titulo { get; } = titulo;
+        public string Icono { get; } = icono;
+        public int? Total { get; set; }
+    }
+
+    private readonly List<Resumen> resumen =
+    [
+        new("Clientes", "bi-people-fill"),
+        new("Hoteles", "bi-building"),
+        new("Reservas de vuelos", "bi-calendar-check-fill"),
+        new("Reservas de hoteles", "bi-house-check-fill")
+    ];
+
+    private readonly List<Seccion> secciones =
+    [
+        new("Personas", [
+            new("Clientes", "Administra la informacion de los clientes.", "/Clientes/Index", "bi-people-fill"),
+            new("Agentes", "Gestiona los agentes de viajes.", "/Agentes/Index", "bi-person-badge-fill")
+        ]),
+        new("Catalogo de viajes", [
+            new("Aerolineas", "Administra las aerolineas disponibles.", "/Aerolineas/Index", "bi-airplane-fill"),
+            new("Destinos", "Gestiona los destinos de viaje.", "/Destinos/Index", "bi-geo-alt-fill"),
+            new("Vuelos", "Consulta y administra los vuelos.", "/Vuelos/Index", "bi-ticket-perforated-fill"),
+            new("Hoteles", "Administra los hoteles disponibles.", "/Hoteles/Index", "bi-building")
+        ]),
+        new("Reservas", [
+            new("Reservas de vuelos", "Consulta y gestiona las reservas de vuelos.", "/ReservaVuelos/Index", "bi-calendar-check-fill"),
+            new("Reservas de hoteles", "Administra las reservas de alojamiento.", "/ReservaHoteles/Index", "bi-house-check-fill")
+        ])
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        resumen[0].Total = await Contar(() => ClienteService.GetList(x => true));
+        resumen[1].Total = await Contar(() => HotelService.GetList(x => true));
+        resumen[2].Total = await Contar(() => ReservaVueloService.GetList(x => true));
+        resumen[3].Total = await Contar(() => ReservaHotelService.GetList(x => true));
+    }
+
+    private static async Task<int> Contar<T>(Func<Task<Aplicada1.Core.Result<List<T>>>> consulta)
+    {
+        var resultado = await consulta();
+        return resultado.IsSuccess ? resultado.Value!.Count : 0;
+    }
+}

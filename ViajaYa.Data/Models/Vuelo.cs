@@ -3,12 +3,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ViajaYa.Models;
 
-public class Vuelo
+public class Vuelo : IValidatableObject
 {
     [Key]
     public int VueloId { get; set; }
 
     [Required(ErrorMessage = "El numero de vuelo es obligatorio")]
+    [RegularExpression(@"^[A-Za-z0-9]+$", ErrorMessage = "El numero de vuelo solo puede contener letras y numeros, sin espacios ni caracteres especiales")]
     [StringLength(20)]
     public string NumeroVuelo { get; set; } = string.Empty;
 
@@ -35,6 +36,16 @@ public class Vuelo
     public int AsientosDisponibles { get; set; }
 
     [Required(ErrorMessage = "El precio es obligatorio")]
-    [Range(0, 100000, ErrorMessage = "El precio debe ser mayor a 0")]
+    [Range(typeof(decimal), "0.01", "100000", ErrorMessage = "El precio debe ser mayor a 0 y no superar 100000")]
     public decimal Precio { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (FechaLlegada <= FechaSalida)
+        {
+            yield return new ValidationResult(
+                "La fecha de llegada debe ser posterior a la fecha de salida",
+                new[] { nameof(FechaLlegada) });
+        }
+    }
 }

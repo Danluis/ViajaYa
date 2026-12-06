@@ -13,77 +13,75 @@
 
 <PageTitle>Nuevo Agente - ViajaYa</PageTitle>
 
-<div class="container py-4">
+<div class="container-xl py-4">
 
-    <a href="/Agentes/Index" class="d-inline-block mb-3">
-        <i class="bi bi-arrow-left"></i> Volver a agentes
-    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="/Agentes/Index" class="text-decoration-none">Agentes</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Nuevo</li>
+        </ol>
+    </nav>
 
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center"
-             style="width: 56px; height: 56px; font-size: 1.5rem;">
-            <i class="bi bi-person-plus"></i>
-        </div>
-        <div>
-            <h3 class="mb-0">Registrar agente</h3>
-            <p class="text-muted mb-0">Completa los datos para registrar un nuevo agente.</p>
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
+                    <i class="bi bi-person-plus-fill fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Registrar agente</h3>
+                    <p class="text-muted mb-0">Completa los datos para registrar un nuevo agente.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <EditForm Model="agente" OnValidSubmit="@Guardar" FormName="CrearAgente">
+                    <DataAnnotationsValidator />
+
+                    <div class="card-header bg-body py-3">
+                        <h6 class="mb-0 fw-semibold"><i class="bi bi-person-vcard"></i> Informacion del agente</h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <InputText class="form-control"
+                                           placeholder="Ingrese el nombre del agente"
+                                           autocomplete="off"
+                                           @bind-Value="agente.Nombre" />
+                            </div>
+                            <ValidationMessage For="@(() => agente.Nombre)" class="text-danger small" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Codigo</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                                <InputText class="form-control"
+                                           placeholder="Ingrese el codigo del agente"
+                                           maxlength="20" autocomplete="off"
+                                           @bind-Value="agente.Codigo" />
+                            </div>
+                            <div class="form-text">Debe ser unico en el sistema.</div>
+                            <ValidationMessage For="@(() => agente.Codigo)" class="text-danger small" />
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-body d-flex justify-content-end gap-2 py-3">
+                        <a href="/Agentes/Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-floppy"></i> Guardar agente
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+
         </div>
     </div>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <EditForm Model="agente"
-                      OnValidSubmit="@Guardar"
-                      FormName="CrearAgente">
-
-                <DataAnnotationsValidator />
-
-                <h5><i class="bi bi-person-vcard"></i> Informacion del agente</h5>
-                <p class="text-muted">Introduce el nombre y el codigo correspondiente al agente.</p>
-                <hr />
-
-                <div class="mb-3">
-                    <label class="form-label">Nombre</label>
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="bi bi-person"></i>
-                        </span>
-                        <InputText class="form-control"
-                                   placeholder="Ingrese el nombre del agente"
-                                   @bind-Value="agente.Nombre" />
-                    </div>
-                    <ValidationMessage For="@(() => agente.Nombre)" class="text-danger" />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Codigo</label>
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="bi bi-upc-scan"></i>
-                        </span>
-                        <InputText class="form-control"
-                                   placeholder="Ingrese el codigo del agente"
-                                   @bind-Value="agente.Codigo" />
-                    </div>
-                    <ValidationMessage For="@(() => agente.Codigo)" class="text-danger" />
-                </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a href="/Agentes/Index" class="btn btn-outline-secondary">
-                        <i class="bi bi-x-lg"></i> Cancelar
-                    </a>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-floppy"></i> Guardar agente
-                    </button>
-                </div>
-
-            </EditForm>
-
-        </div>
-    </div>
-
 </div>
 
 @code {
