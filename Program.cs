@@ -114,7 +114,7 @@ try
     var dbContextFactory = scope.ServiceProvider
         .GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
 
-    using var context = await dbContextFactory.CreateDbContextAsync();
+    await using var context = await dbContextFactory.CreateDbContextAsync();
 
     // Aplicar migraciones pendientes
     await context.Database.MigrateAsync();
@@ -218,7 +218,10 @@ catch (Exception ex)
         "Error al conectar con la base de datos, aplicar migraciones " +
         "o configurar los roles iniciales.");
 
-    throw;
+    if (app.Environment.IsDevelopment())
+    {
+        throw;
+    }
 }
 
 app.Run();
