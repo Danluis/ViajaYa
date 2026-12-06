@@ -1,11 +1,14 @@
 ﻿@page "/Vuelos/Index"
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.AspNetCore.Components.Web
+
 @inject VueloService VueloService
+
 @rendermode InteractiveServer
 
 <PageTitle>Vuelos - ViajaYa</PageTitle>
@@ -15,7 +18,9 @@
     @* ---------- Encabezado ---------- *@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
-            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item">
+                <a href="/Admin" class="text-decoration-none">Inicio</a>
+            </li>
             <li class="breadcrumb-item active" aria-current="page">Vuelos</li>
         </ol>
     </nav>
@@ -45,20 +50,27 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group mb-3">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
-                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                <select class="form-select flex-grow-0 w-auto"
+                        @bind="criterioSeleccionado"
+                        aria-label="Filtrar por">
                     <option value="">Filtrar por...</option>
                     <option value="vueloId">ID del vuelo</option>
                     <option value="numeroVuelo">Numero de vuelo</option>
                     <option value="aerolinea">Aerolinea</option>
                     <option value="destino">Destino</option>
                 </select>
+
                 <input type="text"
                        class="form-control"
                        placeholder="Escribe el dato que deseas buscar..."
                        @bind="textoBusqueda"
                        @bind:event="oninput"
                        @onkeyup="ManejarTecla" />
+
                 <button type="button" class="btn btn-primary" @onclick="Buscar">
                     <i class="bi bi-search"></i> Buscar
                 </button>
@@ -68,7 +80,9 @@
                 <div class="col-12 col-md-5">
                     <label class="form-label small text-muted mb-1">Salida desde</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                        <span class="input-group-text">
+                            <i class="bi bi-calendar-event"></i>
+                        </span>
                         <input type="date" class="form-control" @bind="fechaDesde" />
                     </div>
                 </div>
@@ -76,16 +90,25 @@
                 <div class="col-12 col-md-5">
                     <label class="form-label small text-muted mb-1">Salida hasta</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-calendar-check"></i></span>
+                        <span class="input-group-text">
+                            <i class="bi bi-calendar-check"></i>
+                        </span>
                         <input type="date" class="form-control" @bind="fechaHasta" />
                     </div>
                 </div>
 
                 <div class="col-12 col-md-2 d-flex gap-2">
-                    <button type="button" class="btn btn-outline-primary flex-fill" title="Aplicar filtros" @onclick="Buscar">
+                    <button type="button"
+                            class="btn btn-outline-primary flex-fill"
+                            title="Aplicar filtros"
+                            @onclick="Buscar">
                         <i class="bi bi-filter"></i>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary flex-fill" title="Limpiar filtros" @onclick="Limpiar">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary flex-fill"
+                            title="Limpiar filtros"
+                            @onclick="Limpiar">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
@@ -117,6 +140,7 @@
                 <i class="bi bi-airplane display-5 d-block mb-2"></i>
                 <h6 class="mb-1">No hay vuelos disponibles</h6>
                 <p class="small mb-3">No se encontraron vuelos con los criterios seleccionados.</p>
+
                 <button class="btn btn-outline-secondary btn-sm" @onclick="Limpiar">
                     <i class="bi bi-arrow-counterclockwise"></i> Limpiar filtros
                 </button>
@@ -129,8 +153,15 @@
                            Pagination="@paginacion"
                            Class="table table-hover align-middle mb-0">
 
-                    <PropertyColumn Property="@(v => v.VueloId)" Title="ID" Sortable="true" Class="text-muted" />
-                    <PropertyColumn Property="@(v => v.NumeroVuelo)" Title="Numero" Sortable="true" Class="fw-semibold" />
+                    <PropertyColumn Property="@(v => v.VueloId)"
+                                    Title="ID"
+                                    Sortable="true"
+                                    Class="text-muted" />
+
+                    <PropertyColumn Property="@(v => v.NumeroVuelo)"
+                                    Title="Numero"
+                                    Sortable="true"
+                                    Class="fw-semibold" />
 
                     <TemplateColumn Title="Aerolinea">
                         @context.Aerolinea?.Nombre
@@ -142,21 +173,30 @@
                     </TemplateColumn>
 
                     <TemplateColumn Title="Salida">
-                        <span class="text-nowrap">@context.FechaSalida.ToString("dd/MM/yyyy")</span>
+                        <span class="text-nowrap">
+                            @context.FechaSalida.ToString("dd/MM/yyyy")
+                        </span>
                     </TemplateColumn>
 
                     <TemplateColumn Title="Llegada">
-                        <span class="text-nowrap">@context.FechaLlegada.ToString("dd/MM/yyyy")</span>
+                        <span class="text-nowrap">
+                            @context.FechaLlegada.ToString("dd/MM/yyyy")
+                        </span>
                     </TemplateColumn>
 
-                    <PropertyColumn Property="@(v => v.AsientosDisponibles)" Title="Asientos" Sortable="true" />
+                    <PropertyColumn Property="@(v => v.AsientosDisponibles)"
+                                    Title="Asientos"
+                                    Sortable="true" />
 
                     <TemplateColumn Title="Precio">
-                        <span class="fw-semibold text-nowrap">@context.Precio.ToString("C")</span>
+                        <span class="fw-semibold text-nowrap">
+                            @context.Precio.ToString("C")
+                        </span>
                     </TemplateColumn>
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
-                        <a href="@($"/Vuelos/Edit/{context.VueloId}")" class="btn btn-sm btn-outline-primary">
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
+                        <a href="@($"/Vuelos/Edit/{context.VueloId}")"
+                           class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>
                     </TemplateColumn>
@@ -165,7 +205,9 @@
             </div>
 
             <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <span class="text-muted small">Cantidad de vuelos: @vuelos.Count</span>
+                <span class="text-muted small">
+                    Cantidad de vuelos: @vuelos.Count
+                </span>
                 <Paginator State="@paginacion" />
             </div>
         }
@@ -179,12 +221,20 @@
     private string textoBusqueda = "";
     private DateTime? fechaDesde;
     private DateTime? fechaHasta;
-    private PaginationState paginacion = new PaginationState { ItemsPerPage = 5 };
 
-    private async Task<List<Vuelo>> ObtenerLista(System.Linq.Expressions.Expression<Func<Vuelo, bool>> criterio)
+    private PaginationState paginacion = new PaginationState
+    {
+        ItemsPerPage = 5
+    };
+
+    private async Task<List<Vuelo>> ObtenerLista(
+        System.Linq.Expressions.Expression<Func<Vuelo, bool>> criterio)
     {
         var resultado = await VueloService.GetList(criterio);
-        return resultado.IsSuccess ? resultado.Value! : new List<Vuelo>();
+
+        return resultado.IsSuccess
+            ? resultado.Value!
+            : new List<Vuelo>();
     }
 
     protected override async Task OnInitializedAsync()
@@ -204,39 +254,51 @@
     {
         var lista = await ObtenerLista(v => true);
 
-        if (!string.IsNullOrWhiteSpace(textoBusqueda) && !string.IsNullOrEmpty(criterioSeleccionado))
+        if (!string.IsNullOrWhiteSpace(textoBusqueda) &&
+            !string.IsNullOrEmpty(criterioSeleccionado))
         {
             switch (criterioSeleccionado)
             {
                 case "vueloId":
                     if (int.TryParse(textoBusqueda, out int idBuscado))
+                    {
                         lista = lista.Where(v => v.VueloId == idBuscado).ToList();
+                    }
                     else
+                    {
                         lista = new List<Vuelo>();
+                    }
                     break;
 
                 case "numeroVuelo":
-                    lista = lista.Where(v => v.NumeroVuelo.ToLower().Contains(textoBusqueda.ToLower())).ToList();
+                    lista = lista.Where(v =>
+                        v.NumeroVuelo.ToLower().Contains(textoBusqueda.ToLower())).ToList();
                     break;
 
                 case "aerolinea":
-                    lista = lista.Where(v => v.Aerolinea != null && v.Aerolinea.Nombre.ToLower().Contains(textoBusqueda.ToLower())).ToList();
+                    lista = lista.Where(v =>
+                        v.Aerolinea != null &&
+                        v.Aerolinea.Nombre.ToLower().Contains(textoBusqueda.ToLower())).ToList();
                     break;
 
                 case "destino":
-                    lista = lista.Where(v => v.Destino != null && v.Destino.Ciudad.ToLower().Contains(textoBusqueda.ToLower())).ToList();
+                    lista = lista.Where(v =>
+                        v.Destino != null &&
+                        v.Destino.Ciudad.ToLower().Contains(textoBusqueda.ToLower())).ToList();
                     break;
             }
         }
 
         if (fechaDesde.HasValue)
         {
-            lista = lista.Where(v => v.FechaSalida.Date >= fechaDesde.Value.Date).ToList();
+            lista = lista.Where(v =>
+                v.FechaSalida.Date >= fechaDesde.Value.Date).ToList();
         }
 
         if (fechaHasta.HasValue)
         {
-            lista = lista.Where(v => v.FechaSalida.Date <= fechaHasta.Value.Date).ToList();
+            lista = lista.Where(v =>
+                v.FechaSalida.Date <= fechaHasta.Value.Date).ToList();
         }
 
         vuelos = lista;

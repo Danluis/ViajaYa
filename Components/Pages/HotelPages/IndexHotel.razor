@@ -1,10 +1,13 @@
 ﻿@page "/Hoteles/Index"
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
+
 @inject HotelService HotelService
+
 @rendermode InteractiveServer
 
 <PageTitle>Hoteles - ViajaYa</PageTitle>
@@ -14,8 +17,12 @@
     @* ---------- Encabezado ---------- *@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
-            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Hoteles</li>
+            <li class="breadcrumb-item">
+                <a href="/Admin" class="text-decoration-none">Inicio</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Hoteles
+            </li>
         </ol>
     </nav>
 
@@ -24,9 +31,12 @@
             <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary-emphasis p-3">
                 <i class="bi bi-building-fill fs-3"></i>
             </div>
+
             <div>
                 <h3 class="fw-bold mb-0">Hoteles</h3>
-                <p class="text-muted mb-0">Consulta, busca y administra los hoteles registrados.</p>
+                <p class="text-muted mb-0">
+                    Consulta, busca y administra los hoteles registrados.
+                </p>
             </div>
         </div>
 
@@ -34,6 +44,7 @@
             <a href="/Reportes/Hoteles/Pdf" target="_blank" class="btn btn-outline-secondary">
                 <i class="bi bi-file-earmark-pdf"></i> Reporte PDF
             </a>
+
             <a href="/Hoteles/Create" class="btn btn-primary">
                 <i class="bi bi-plus-lg"></i> Nuevo hotel
             </a>
@@ -44,26 +55,36 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
-                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                <select class="form-select flex-grow-0 w-auto"
+                        @bind="criterioSeleccionado"
+                        aria-label="Filtrar por">
                     <option value="">Filtrar por...</option>
                     <option value="hotelId">ID</option>
                     <option value="nombre">Nombre</option>
                     <option value="direccion">Direccion</option>
                     <option value="destino">Destino</option>
                 </select>
+
                 <input type="text"
                        class="form-control"
                        placeholder="Escribe para buscar un hotel..."
                        @bind="textoBusqueda"
                        @bind:event="oninput"
                        @onkeyup="ManejarTecla" />
+
                 @if (!string.IsNullOrEmpty(textoBusqueda) || !string.IsNullOrEmpty(criterioSeleccionado))
                 {
-                    <button class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar busqueda">
+                    <button class="btn btn-outline-secondary"
+                            @onclick="Limpiar"
+                            title="Limpiar busqueda">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 }
+
                 <button class="btn btn-primary" @onclick="Buscar">
                     <i class="bi bi-search"></i> Buscar
                 </button>
@@ -75,6 +96,7 @@
     <div class="card shadow-sm">
         <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
             <h6 class="mb-0 fw-semibold">Listado de hoteles</h6>
+
             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
                 @(hoteles?.Count ?? 0) registros
             </span>
@@ -92,7 +114,9 @@
             <div class="card-body text-center text-muted py-5">
                 <i class="bi bi-building display-5 d-block mb-2"></i>
                 <h6 class="mb-1">No se encontraron hoteles</h6>
-                <p class="small mb-0">Intenta cambiar los criterios de busqueda.</p>
+                <p class="small mb-0">
+                    Intenta cambiar los criterios de busqueda.
+                </p>
             </div>
         }
         else
@@ -102,9 +126,19 @@
                            Pagination="@paginacion"
                            Class="table table-hover align-middle mb-0">
 
-                    <PropertyColumn Property="@(h => h.HotelId)" Title="ID" Sortable="true" Class="text-muted" />
-                    <PropertyColumn Property="@(h => h.Nombre)" Title="Nombre" Sortable="true" Class="fw-semibold" />
-                    <PropertyColumn Property="@(h => h.Direccion)" Title="Direccion" Sortable="true" />
+                    <PropertyColumn Property="@(h => h.HotelId)"
+                                    Title="ID"
+                                    Sortable="true"
+                                    Class="text-muted" />
+
+                    <PropertyColumn Property="@(h => h.Nombre)"
+                                    Title="Nombre"
+                                    Sortable="true"
+                                    Class="fw-semibold" />
+
+                    <PropertyColumn Property="@(h => h.Direccion)"
+                                    Title="Direccion"
+                                    Sortable="true" />
 
                     <TemplateColumn Title="Destino">
                         @if (context.Destino is not null)
@@ -115,18 +149,24 @@
 
                     <TemplateColumn Title="Categoria">
                         <span class="text-nowrap">
-                            <i class="bi bi-star-fill text-secondary"></i> @context.Categoria
+                            <i class="bi bi-star-fill text-secondary"></i>
+                            @context.Categoria
                         </span>
                     </TemplateColumn>
 
-                    <PropertyColumn Property="@(h => h.HabitacionesDisponibles)" Title="Habitaciones" Sortable="true" />
+                    <PropertyColumn Property="@(h => h.HabitacionesDisponibles)"
+                                    Title="Habitaciones"
+                                    Sortable="true" />
 
                     <TemplateColumn Title="Precio/Noche">
-                        <span class="fw-semibold text-nowrap">@context.PrecioPorNoche.ToString("C")</span>
+                        <span class="fw-semibold text-nowrap">
+                            @context.PrecioPorNoche.ToString("C")
+                        </span>
                     </TemplateColumn>
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
-                        <a href="@($"/Hoteles/Edit/{context.HotelId}")" class="btn btn-sm btn-outline-primary">
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
+                        <a href="@($"/Hoteles/Edit/{context.HotelId}")"
+                           class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>
                     </TemplateColumn>
@@ -135,7 +175,10 @@
             </div>
 
             <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <span class="text-muted small">Mostrando @hoteles.Count hoteles</span>
+                <span class="text-muted small">
+                    Mostrando @hoteles.Count hoteles
+                </span>
+
                 <Paginator State="@paginacion" />
             </div>
         }
@@ -146,12 +189,20 @@
     private List<Hotel>? hoteles;
     private string criterioSeleccionado = "";
     private string textoBusqueda = "";
-    private PaginationState paginacion = new PaginationState { ItemsPerPage = 5 };
 
-    private async Task<List<Hotel>> ObtenerLista(System.Linq.Expressions.Expression<Func<Hotel, bool>> criterio)
+    private PaginationState paginacion = new PaginationState
+    {
+        ItemsPerPage = 5
+    };
+
+    private async Task<List<Hotel>> ObtenerLista(
+        System.Linq.Expressions.Expression<Func<Hotel, bool>> criterio)
     {
         var resultado = await HotelService.GetList(criterio);
-        return resultado.IsSuccess ? resultado.Value! : new List<Hotel>();
+
+        return resultado.IsSuccess
+            ? resultado.Value!
+            : new List<Hotel>();
     }
 
     protected override async Task OnInitializedAsync()
@@ -171,12 +222,14 @@
     {
         criterioSeleccionado = "";
         textoBusqueda = "";
+
         hoteles = await ObtenerLista(h => true);
     }
 
     private async Task Buscar()
     {
-        if (string.IsNullOrWhiteSpace(textoBusqueda) || string.IsNullOrEmpty(criterioSeleccionado))
+        if (string.IsNullOrWhiteSpace(textoBusqueda) ||
+            string.IsNullOrEmpty(criterioSeleccionado))
         {
             hoteles = await ObtenerLista(h => true);
             return;
@@ -186,21 +239,29 @@
         {
             case "hotelId":
                 if (int.TryParse(textoBusqueda, out int idBuscado))
+                {
                     hoteles = await ObtenerLista(h => h.HotelId == idBuscado);
+                }
                 else
+                {
                     hoteles = new List<Hotel>();
+                }
                 break;
 
             case "nombre":
-                hoteles = await ObtenerLista(h => h.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
+                hoteles = await ObtenerLista(
+                    h => h.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "direccion":
-                hoteles = await ObtenerLista(h => h.Direccion.ToLower().Contains(textoBusqueda.ToLower()));
+                hoteles = await ObtenerLista(
+                    h => h.Direccion.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "destino":
-                hoteles = await ObtenerLista(h => h.Destino != null && h.Destino.Ciudad.ToLower().Contains(textoBusqueda.ToLower()));
+                hoteles = await ObtenerLista(
+                    h => h.Destino != null &&
+                         h.Destino.Ciudad.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             default:

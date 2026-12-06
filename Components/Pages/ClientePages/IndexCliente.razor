@@ -1,10 +1,14 @@
 ﻿@page "/Clientes/Index"
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.AspNetCore.Components.Web
+
 @inject ClienteService ClienteService
+
 @rendermode InteractiveServer
 
 <PageTitle>Clientes - ViajaYa</PageTitle>
@@ -14,7 +18,9 @@
     @* ---------- Encabezado ---------- *@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
-            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item">
+                <a href="/Admin" class="text-decoration-none">Inicio</a>
+            </li>
             <li class="breadcrumb-item active" aria-current="page">Clientes</li>
         </ol>
     </nav>
@@ -44,8 +50,13 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
-                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                <select class="form-select flex-grow-0 w-auto"
+                        @bind="criterioSeleccionado"
+                        aria-label="Filtrar por">
                     <option value="">Filtrar por...</option>
                     <option value="clienteId">ID</option>
                     <option value="cedula">Cedula</option>
@@ -53,18 +64,23 @@
                     <option value="telefono">Telefono</option>
                     <option value="email">Email</option>
                 </select>
+
                 <input type="text"
                        class="form-control"
                        placeholder="Escribe para buscar un cliente..."
                        @bind="textoBusqueda"
                        @bind:event="oninput"
                        @onkeyup="ManejarTecla" />
+
                 @if (!string.IsNullOrEmpty(textoBusqueda) || !string.IsNullOrEmpty(criterioSeleccionado))
                 {
-                    <button class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar busqueda">
+                    <button class="btn btn-outline-secondary"
+                            @onclick="Limpiar"
+                            title="Limpiar busqueda">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 }
+
                 <button class="btn btn-primary" @onclick="Buscar">
                     <i class="bi bi-search"></i> Buscar
                 </button>
@@ -76,6 +92,7 @@
     <div class="card shadow-sm">
         <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
             <h6 class="mb-0 fw-semibold">Listado de clientes</h6>
+
             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
                 @(clientes?.Count ?? 0) registros
             </span>
@@ -103,14 +120,31 @@
                            Pagination="@paginacion"
                            Class="table table-hover align-middle mb-0">
 
-                    <PropertyColumn Property="@(c => c.ClienteId)" Title="ID" Sortable="true" Class="text-muted" />
-                    <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" Class="fw-semibold" />
-                    <PropertyColumn Property="@(c => c.Cedula)" Title="Cedula" Sortable="true" />
-                    <PropertyColumn Property="@(c => c.Telefono)" Title="Telefono" Sortable="true" />
-                    <PropertyColumn Property="@(c => c.Email)" Title="Correo electronico" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.ClienteId)"
+                                    Title="ID"
+                                    Sortable="true"
+                                    Class="text-muted" />
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
-                        <a href="@($"/Clientes/Edit/{context.ClienteId}")" class="btn btn-sm btn-outline-primary">
+                    <PropertyColumn Property="@(c => c.Nombre)"
+                                    Title="Nombre"
+                                    Sortable="true"
+                                    Class="fw-semibold" />
+
+                    <PropertyColumn Property="@(c => c.Cedula)"
+                                    Title="Cedula"
+                                    Sortable="true" />
+
+                    <PropertyColumn Property="@(c => c.Telefono)"
+                                    Title="Telefono"
+                                    Sortable="true" />
+
+                    <PropertyColumn Property="@(c => c.Email)"
+                                    Title="Correo electronico"
+                                    Sortable="true" />
+
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
+                        <a href="@($"/Clientes/Edit/{context.ClienteId}")"
+                           class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>
                     </TemplateColumn>
@@ -119,7 +153,9 @@
             </div>
 
             <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <span class="text-muted small">Mostrando @clientes.Count clientes</span>
+                <span class="text-muted small">
+                    Mostrando @clientes.Count clientes
+                </span>
                 <Paginator State="@paginacion" />
             </div>
         }
@@ -130,12 +166,20 @@
     private List<Cliente>? clientes;
     private string criterioSeleccionado = "";
     private string textoBusqueda = "";
-    private PaginationState paginacion = new PaginationState { ItemsPerPage = 5 };
 
-    private async Task<List<Cliente>> ObtenerLista(System.Linq.Expressions.Expression<Func<Cliente, bool>> criterio)
+    private PaginationState paginacion = new PaginationState
+    {
+        ItemsPerPage = 5
+    };
+
+    private async Task<List<Cliente>> ObtenerLista(
+        System.Linq.Expressions.Expression<Func<Cliente, bool>> criterio)
     {
         var resultado = await ClienteService.GetList(criterio);
-        return resultado.IsSuccess ? resultado.Value! : new List<Cliente>();
+
+        return resultado.IsSuccess
+            ? resultado.Value!
+            : new List<Cliente>();
     }
 
     protected override async Task OnInitializedAsync()
@@ -155,12 +199,14 @@
     {
         textoBusqueda = "";
         criterioSeleccionado = "";
+
         clientes = await ObtenerLista(c => true);
     }
 
     private async Task Buscar()
     {
-        if (string.IsNullOrWhiteSpace(textoBusqueda) || string.IsNullOrEmpty(criterioSeleccionado))
+        if (string.IsNullOrWhiteSpace(textoBusqueda) ||
+            string.IsNullOrEmpty(criterioSeleccionado))
         {
             clientes = await ObtenerLista(c => true);
             return;
@@ -176,19 +222,23 @@
                 break;
 
             case "cedula":
-                clientes = await ObtenerLista(c => c.Cedula.ToLower().Contains(textoBusqueda.ToLower()));
+                clientes = await ObtenerLista(c =>
+                    c.Cedula.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "nombre":
-                clientes = await ObtenerLista(c => c.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
+                clientes = await ObtenerLista(c =>
+                    c.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "telefono":
-                clientes = await ObtenerLista(c => c.Telefono.ToLower().Contains(textoBusqueda.ToLower()));
+                clientes = await ObtenerLista(c =>
+                    c.Telefono.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "email":
-                clientes = await ObtenerLista(c => c.Email.ToLower().Contains(textoBusqueda.ToLower()));
+                clientes = await ObtenerLista(c =>
+                    c.Email.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             default:

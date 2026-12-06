@@ -1,11 +1,14 @@
 ﻿@page "/ReservaVuelos/Index"
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.AspNetCore.Components.Web
+
 @inject ReservaVueloService ReservaVueloService
+
 @rendermode InteractiveServer
 
 <PageTitle>Reservas de vuelo - ViajaYa</PageTitle>
@@ -153,7 +156,7 @@
                         </span>
                     </TemplateColumn>
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
                         <a href="@($"/ReservaVuelos/Edit/{context.ReservaVueloId}")" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>

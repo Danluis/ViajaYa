@@ -1,10 +1,14 @@
 ﻿@page "/Agentes/Index"
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.AspNetCore.Components.Web
+
 @inject AgenteService AgenteService
+
 @rendermode InteractiveServer
 
 <PageTitle>Agentes - ViajaYa</PageTitle>
@@ -14,7 +18,9 @@
     @* ---------- Encabezado ---------- *@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
-            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item">
+                <a href="/Admin" class="text-decoration-none">Inicio</a>
+            </li>
             <li class="breadcrumb-item active" aria-current="page">Agentes</li>
         </ol>
     </nav>
@@ -44,25 +50,36 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
-                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                <select class="form-select flex-grow-0 w-auto"
+                        @bind="criterioSeleccionado"
+                        aria-label="Filtrar por">
                     <option value="">Filtrar por...</option>
                     <option value="agenteId">ID</option>
                     <option value="nombre">Nombre</option>
                     <option value="codigo">Codigo</option>
                 </select>
+
                 <input type="text"
                        class="form-control"
                        placeholder="Escribe para buscar un agente..."
                        @bind="textoBusqueda"
                        @bind:event="oninput"
                        @onkeyup="ManejarTecla" />
-                @if (!string.IsNullOrEmpty(textoBusqueda) || !string.IsNullOrEmpty(criterioSeleccionado))
+
+                @if (!string.IsNullOrEmpty(textoBusqueda) ||
+                     !string.IsNullOrEmpty(criterioSeleccionado))
                 {
-                    <button class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar busqueda">
+                    <button class="btn btn-outline-secondary"
+                            @onclick="Limpiar"
+                            title="Limpiar busqueda">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 }
+
                 <button class="btn btn-primary" @onclick="Buscar">
                     <i class="bi bi-search"></i> Buscar
                 </button>
@@ -74,6 +91,7 @@
     <div class="card shadow-sm">
         <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
             <h6 class="mb-0 fw-semibold">Listado de agentes</h6>
+
             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
                 @(agentes?.Count ?? 0) registros
             </span>
@@ -101,12 +119,23 @@
                            Pagination="@paginacion"
                            Class="table table-hover align-middle mb-0">
 
-                    <PropertyColumn Property="@(a => a.AgenteId)" Title="ID" Sortable="true" Class="text-muted" />
-                    <PropertyColumn Property="@(a => a.Nombre)" Title="Nombre" Sortable="true" Class="fw-semibold" />
-                    <PropertyColumn Property="@(a => a.Codigo)" Title="Codigo" Sortable="true" />
+                    <PropertyColumn Property="@(a => a.AgenteId)"
+                                    Title="ID"
+                                    Sortable="true"
+                                    Class="text-muted" />
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
-                        <a href="@($"/Agentes/Edit/{context.AgenteId}")" class="btn btn-sm btn-outline-primary">
+                    <PropertyColumn Property="@(a => a.Nombre)"
+                                    Title="Nombre"
+                                    Sortable="true"
+                                    Class="fw-semibold" />
+
+                    <PropertyColumn Property="@(a => a.Codigo)"
+                                    Title="Codigo"
+                                    Sortable="true" />
+
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
+                        <a href="@($"/Agentes/Edit/{context.AgenteId}")"
+                           class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>
                     </TemplateColumn>
@@ -115,7 +144,9 @@
             </div>
 
             <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <span class="text-muted small">Mostrando @agentes.Count agentes</span>
+                <span class="text-muted small">
+                    Mostrando @agentes.Count agentes
+                </span>
                 <Paginator State="@paginacion" />
             </div>
         }
