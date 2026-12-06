@@ -1,11 +1,13 @@
 @page "/Aerolineas/Index"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.AspNetCore.Components.Web
+
 @inject AerolineaService AerolineaService
 
 <PageTitle>Aerolineas - ViajaYa</PageTitle>
@@ -15,7 +17,9 @@
     @* ---------- Encabezado ---------- *@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
-            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item">
+                <a href="/Admin" class="text-decoration-none">Inicio</a>
+            </li>
             <li class="breadcrumb-item active" aria-current="page">Aerolineas</li>
         </ol>
     </nav>
@@ -45,25 +49,37 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
-                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                <select class="form-select flex-grow-0 w-auto"
+                        @bind="criterioSeleccionado"
+                        aria-label="Filtrar por">
                     <option value="">Filtrar por...</option>
                     <option value="aerolineaId">ID</option>
                     <option value="nombre">Nombre</option>
                     <option value="pais">Pais</option>
                 </select>
+
                 <input type="text"
                        class="form-control"
                        placeholder="Escribe para buscar una aerolinea..."
                        @bind="textoBusqueda"
                        @bind:event="oninput"
                        @onkeyup="ManejarTecla" />
-                @if (!string.IsNullOrEmpty(textoBusqueda) || !string.IsNullOrEmpty(criterioSeleccionado))
+
+                @if (!string.IsNullOrEmpty(textoBusqueda) ||
+                     !string.IsNullOrEmpty(criterioSeleccionado))
                 {
-                    <button type="button" class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar busqueda">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="Limpiar"
+                            title="Limpiar busqueda">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 }
+
                 <button type="button" class="btn btn-primary" @onclick="Buscar">
                     <i class="bi bi-search"></i> Buscar
                 </button>
@@ -75,6 +91,7 @@
     <div class="card shadow-sm">
         <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
             <h6 class="mb-0 fw-semibold">Listado de aerolineas</h6>
+
             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
                 @(aerolineas?.Count ?? 0) registros
             </span>
@@ -102,12 +119,23 @@
                            Pagination="@paginacion"
                            Class="table table-hover align-middle mb-0">
 
-                    <PropertyColumn Property="@(a => a.AerolineaId)" Title="ID" Sortable="true" Class="text-muted" />
-                    <PropertyColumn Property="@(a => a.Nombre)" Title="Nombre" Sortable="true" Class="fw-semibold" />
-                    <PropertyColumn Property="@(a => a.Pais)" Title="Pais" Sortable="true" />
+                    <PropertyColumn Property="@(a => a.AerolineaId)"
+                                    Title="ID"
+                                    Sortable="true"
+                                    Class="text-muted" />
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
-                        <a href="@($"/Aerolineas/Edit/{context.AerolineaId}")" class="btn btn-sm btn-outline-primary">
+                    <PropertyColumn Property="@(a => a.Nombre)"
+                                    Title="Nombre"
+                                    Sortable="true"
+                                    Class="fw-semibold" />
+
+                    <PropertyColumn Property="@(a => a.Pais)"
+                                    Title="Pais"
+                                    Sortable="true" />
+
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
+                        <a href="@($"/Aerolineas/Edit/{context.AerolineaId}")"
+                           class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>
                     </TemplateColumn>
@@ -116,7 +144,9 @@
             </div>
 
             <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <span class="text-muted small">Mostrando @aerolineas.Count aerolineas</span>
+                <span class="text-muted small">
+                    Mostrando @aerolineas.Count aerolineas
+                </span>
                 <Paginator State="@paginacion" />
             </div>
         }
@@ -128,12 +158,20 @@
     private List<Aerolinea>? aerolineas;
     private string criterioSeleccionado = "";
     private string textoBusqueda = "";
-    private PaginationState paginacion = new PaginationState { ItemsPerPage = 5 };
 
-    private async Task<List<Aerolinea>> ObtenerLista(System.Linq.Expressions.Expression<Func<Aerolinea, bool>> criterio)
+    private PaginationState paginacion = new PaginationState
+    {
+        ItemsPerPage = 5
+    };
+
+    private async Task<List<Aerolinea>> ObtenerLista(
+        System.Linq.Expressions.Expression<Func<Aerolinea, bool>> criterio)
     {
         var resultado = await AerolineaService.GetList(criterio);
-        return resultado.IsSuccess ? resultado.Value! : new List<Aerolinea>();
+
+        return resultado.IsSuccess
+            ? resultado.Value!
+            : new List<Aerolinea>();
     }
 
     protected override async Task OnInitializedAsync()
@@ -151,7 +189,8 @@
 
     private async Task Buscar()
     {
-        if (string.IsNullOrWhiteSpace(textoBusqueda) || string.IsNullOrEmpty(criterioSeleccionado))
+        if (string.IsNullOrWhiteSpace(textoBusqueda) ||
+            string.IsNullOrEmpty(criterioSeleccionado))
         {
             aerolineas = await ObtenerLista(a => true);
             return;
@@ -167,11 +206,13 @@
                 break;
 
             case "nombre":
-                aerolineas = await ObtenerLista(a => a.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
+                aerolineas = await ObtenerLista(a =>
+                    a.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "pais":
-                aerolineas = await ObtenerLista(a => a.Pais.ToLower().Contains(textoBusqueda.ToLower()));
+                aerolineas = await ObtenerLista(a =>
+                    a.Pais.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             default:
@@ -184,6 +225,7 @@
     {
         criterioSeleccionado = "";
         textoBusqueda = "";
+
         aerolineas = await ObtenerLista(a => true);
     }
 }

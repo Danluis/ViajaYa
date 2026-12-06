@@ -1,10 +1,14 @@
 ﻿@page "/Destinos/Index"
 @attribute [Authorize(Roles = "Administrador")]
+
 @using Microsoft.AspNetCore.Authorization
 @using ViajaYa.Models
 @using ViajaYa.Services
 @using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.AspNetCore.Components.Web
+
 @inject DestinoService DestinoService
+
 @rendermode InteractiveServer
 
 <PageTitle>Destinos - ViajaYa</PageTitle>
@@ -14,7 +18,9 @@
     @* ---------- Encabezado ---------- *@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
-            <li class="breadcrumb-item"><a href="/Admin" class="text-decoration-none">Inicio</a></li>
+            <li class="breadcrumb-item">
+                <a href="/Admin" class="text-decoration-none">Inicio</a>
+            </li>
             <li class="breadcrumb-item active" aria-current="page">Destinos</li>
         </ol>
     </nav>
@@ -44,25 +50,36 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-funnel"></i></span>
-                <select class="form-select flex-grow-0 w-auto" @bind="criterioSeleccionado" aria-label="Filtrar por">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                <select class="form-select flex-grow-0 w-auto"
+                        @bind="criterioSeleccionado"
+                        aria-label="Filtrar por">
                     <option value="">Filtrar por...</option>
                     <option value="destinoId">ID</option>
                     <option value="ciudad">Ciudad</option>
                     <option value="pais">Pais</option>
                 </select>
+
                 <input type="text"
                        class="form-control"
                        placeholder="Escribe para buscar un destino..."
                        @bind="textoBusqueda"
                        @bind:event="oninput"
                        @onkeyup="ManejarTecla" />
-                @if (!string.IsNullOrEmpty(textoBusqueda) || !string.IsNullOrEmpty(criterioSeleccionado))
+
+                @if (!string.IsNullOrEmpty(textoBusqueda) ||
+                     !string.IsNullOrEmpty(criterioSeleccionado))
                 {
-                    <button class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar busqueda">
+                    <button class="btn btn-outline-secondary"
+                            @onclick="Limpiar"
+                            title="Limpiar busqueda">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 }
+
                 <button class="btn btn-primary" @onclick="Buscar">
                     <i class="bi bi-search"></i> Buscar
                 </button>
@@ -74,6 +91,7 @@
     <div class="card shadow-sm">
         <div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
             <h6 class="mb-0 fw-semibold">Listado de destinos</h6>
+
             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
                 @(destinos?.Count ?? 0) registros
             </span>
@@ -101,13 +119,28 @@
                            Pagination="@paginacion"
                            Class="table table-hover align-middle mb-0">
 
-                    <PropertyColumn Property="@(d => d.DestinoId)" Title="ID" Sortable="true" Class="text-muted" />
-                    <PropertyColumn Property="@(d => d.Ciudad)" Title="Ciudad" Sortable="true" Class="fw-semibold" />
-                    <PropertyColumn Property="@(d => d.Pais)" Title="Pais" Sortable="true" />
-                    <PropertyColumn Property="@(d => d.Descripcion)" Title="Descripcion" Sortable="false" Class="text-muted small" />
+                    <PropertyColumn Property="@(d => d.DestinoId)"
+                                    Title="ID"
+                                    Sortable="true"
+                                    Class="text-muted" />
 
-                    <TemplateColumn Title="Opciones" Align="Align.Right">
-                        <a href="@($"/Destinos/Edit/{context.DestinoId}")" class="btn btn-sm btn-outline-primary">
+                    <PropertyColumn Property="@(d => d.Ciudad)"
+                                    Title="Ciudad"
+                                    Sortable="true"
+                                    Class="fw-semibold" />
+
+                    <PropertyColumn Property="@(d => d.Pais)"
+                                    Title="Pais"
+                                    Sortable="true" />
+
+                    <PropertyColumn Property="@(d => d.Descripcion)"
+                                    Title="Descripcion"
+                                    Sortable="false"
+                                    Class="text-muted small" />
+
+                    <TemplateColumn Title="Opciones" Align="Align.Center">
+                        <a href="@($"/Destinos/Edit/{context.DestinoId}")"
+                           class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil-square"></i> Editar
                         </a>
                     </TemplateColumn>
@@ -116,7 +149,9 @@
             </div>
 
             <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <span class="text-muted small">Mostrando @destinos.Count destinos</span>
+                <span class="text-muted small">
+                    Mostrando @destinos.Count destinos
+                </span>
                 <Paginator State="@paginacion" />
             </div>
         }
@@ -127,12 +162,20 @@
     private List<Destino>? destinos;
     private string criterioSeleccionado = "";
     private string textoBusqueda = "";
-    private PaginationState paginacion = new PaginationState { ItemsPerPage = 5 };
 
-    private async Task<List<Destino>> ObtenerLista(System.Linq.Expressions.Expression<Func<Destino, bool>> criterio)
+    private PaginationState paginacion = new PaginationState
+    {
+        ItemsPerPage = 5
+    };
+
+    private async Task<List<Destino>> ObtenerLista(
+        System.Linq.Expressions.Expression<Func<Destino, bool>> criterio)
     {
         var resultado = await DestinoService.GetList(criterio);
-        return resultado.IsSuccess ? resultado.Value! : new List<Destino>();
+
+        return resultado.IsSuccess
+            ? resultado.Value!
+            : new List<Destino>();
     }
 
     protected override async Task OnInitializedAsync()
@@ -152,12 +195,14 @@
     {
         criterioSeleccionado = "";
         textoBusqueda = "";
+
         destinos = await ObtenerLista(d => true);
     }
 
     private async Task Buscar()
     {
-        if (string.IsNullOrWhiteSpace(textoBusqueda) || string.IsNullOrEmpty(criterioSeleccionado))
+        if (string.IsNullOrWhiteSpace(textoBusqueda) ||
+            string.IsNullOrEmpty(criterioSeleccionado))
         {
             destinos = await ObtenerLista(d => true);
             return;
@@ -173,11 +218,13 @@
                 break;
 
             case "ciudad":
-                destinos = await ObtenerLista(d => d.Ciudad.ToLower().Contains(textoBusqueda.ToLower()));
+                destinos = await ObtenerLista(d =>
+                    d.Ciudad.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             case "pais":
-                destinos = await ObtenerLista(d => d.Pais.ToLower().Contains(textoBusqueda.ToLower()));
+                destinos = await ObtenerLista(d =>
+                    d.Pais.ToLower().Contains(textoBusqueda.ToLower()));
                 break;
 
             default:
