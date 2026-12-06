@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ViajaYa.Data;
 using ViajaYa.Models;
 using ViajaYa.Services;
@@ -13,11 +13,7 @@ public class AgenteServiceTests : IDisposable
 
     public AgenteServiceTests()
     {
-        var dbName = $"ViajaYaTests_{Guid.NewGuid():N}";
-
-        _opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer($"Server=(localdb)\\MSSQLLocalDB;Database={dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True")
-            .Options;
+        _opciones = TestDatabaseConfig.CreateOptions(out _);
 
         using var context = new ApplicationDbContext(_opciones);
         context.Database.EnsureCreated();

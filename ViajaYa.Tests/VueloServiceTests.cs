@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ViajaYa.Data;
 using ViajaYa.Models;
 using ViajaYa.Services;
@@ -7,20 +7,19 @@ namespace ViajaYa.Tests;
 
 public class VueloServiceTests
 {
+    private readonly DbContextOptions<ApplicationDbContext> _opciones;
     private readonly TestDbContextFactory _factory;
     private readonly VueloService _service;
 
     public VueloServiceTests()
     {
-        var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaVueloTests;Trusted_Connection=True;TrustServerCertificate=True")
-            .Options;
+        _opciones = TestDatabaseConfig.CreateOptions(out _);
 
-        using var context = new ApplicationDbContext(opciones);
+        using var context = new ApplicationDbContext(_opciones);
         context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
-        _factory = new TestDbContextFactory(opciones);
+        _factory = new TestDbContextFactory(_opciones);
         _service = new VueloService(_factory);
     }
 
