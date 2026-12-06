@@ -118,6 +118,7 @@
 
 @code {
     private IEnumerable<IdentityError>? identityErrors;
+    private string? errorCliente;
 
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
@@ -125,9 +126,11 @@
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
-    private string? Message => identityErrors is null
-        ? null
-        : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+    private string? Message => errorCliente is not null
+        ? $"Error: {errorCliente}"
+        : identityErrors is null
+            ? null
+            : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
 
     protected override void OnInitialized()
     {
@@ -136,6 +139,25 @@
 
     public async Task RegisterUser(EditContext editContext)
     {
+        errorCliente = null;
+        identityErrors = null;
+
+        var cliente = new Cliente
+        {
+            Nombre = Input.Nombre,
+            Cedula = Input.Cedula,
+            Telefono = Input.Telefono,
+            Email = Input.Email
+        };
+
+        // Se valida antes de crear la cuenta para no dejarla a medias
+        var validacion = await ClienteService.ValidarNuevo(cliente);
+        if (!validacion.IsSuccess)
+        {
+            errorCliente = validacion.Error.Description;
+            return;
+        }
+
         var user = CreateUser();
 
         await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
@@ -156,16 +178,16 @@
 
         await UserManager.AddToRoleAsync(user, "Cliente");
 
-        var cliente = new Cliente
-        {
-            Nombre = Input.Nombre,
-            Cedula = Input.Cedula,
-            Telefono = Input.Telefono,
-            Email = Input.Email,
-            ApplicationUserId = user.Id
-        };
+        cliente.ApplicationUserId = user.Id;
 
-        await ClienteService.Guardar(cliente);
+        var guardado = await ClienteService.Guardar(cliente);
+        if (!guardado.IsSuccess)
+        {
+            // Si no se pudo guardar el cliente, se deshace la cuenta
+            await UserManager.DeleteAsync(user);
+            errorCliente = guardado.Error.Description;
+            return;
+        }
 
         await SignInManager.SignInAsync(user, isPersistent: false);
 
@@ -203,11 +225,11 @@
         public string Nombre { get; set; } = "";
 
         [Required(ErrorMessage = "La cédula es obligatoria.")]
-        [StringLength(20, ErrorMessage = "La cédula no puede superar los 20 caracteres.")]
+        [RegularExpression(@"^\d{11}$", ErrorMessage = "La cédula debe tener exactamente 11 dígitos, sin guiones ni espacios.")]
         public string Cedula { get; set; } = "";
 
         [Required(ErrorMessage = "El teléfono es obligatorio.")]
-        [StringLength(20, ErrorMessage = "El teléfono no puede superar los 20 caracteres.")]
+        [RegularExpression(@"^\d{10}$", ErrorMessage = "El teléfono debe tener exactamente 10 dígitos, sin guiones ni espacios.")]
         public string Telefono { get; set; } = "";
 
         [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
