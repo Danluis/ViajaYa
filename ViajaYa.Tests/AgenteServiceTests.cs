@@ -5,21 +5,24 @@ using ViajaYa.Services;
 
 namespace ViajaYa.Tests;
 
-public class AgenteServiceTests
+public class AgenteServiceTests : IDisposable
 {
+    private readonly DbContextOptions<ApplicationDbContext> _opciones;
     private readonly TestDbContextFactory _factory;
     private readonly AgenteService _service;
 
     public AgenteServiceTests()
     {
-        var opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ViajaYaTests;Trusted_Connection=True;TrustServerCertificate=True")
+        var dbName = $"ViajaYaTests_{Guid.NewGuid():N}";
+
+        _opciones = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlServer($"Server=(localdb)\\MSSQLLocalDB;Database={dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True")
             .Options;
 
-        using var context = new ApplicationDbContext(opciones);
+        using var context = new ApplicationDbContext(_opciones);
         context.Database.EnsureCreated();
 
-        _factory = new TestDbContextFactory(opciones);
+        _factory = new TestDbContextFactory(_opciones);
         _service = new AgenteService(_factory);
     }
 
@@ -175,6 +178,19 @@ public class AgenteServiceTests
         var resultado = await _service.Eliminar(999);
 
         Assert.False(resultado.IsSuccess);
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            using var context = new ApplicationDbContext(_opciones);
+            context.Database.EnsureDeleted();
+        }
+        catch
+        {
+            // Evita fallos en Dispose si la base no llego a crearse o ya se elimino
+        }
     }
 
     private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>
